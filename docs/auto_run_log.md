@@ -96,3 +96,57 @@
 | 20 | 93.64% | 96.28% | 93.62% | 96.27% | 3.26 | 0.19% | 99.68% | 24.31 |
 
 ---
+## [2026-12-01 00:18:00] Step 2B-2: Fig. 4 回归复现 (centered_euclidean, per_attribute, r=100)
+- **脚本**：`experiments/run_fig4_regression.py` | **Git**：`a2b501a-dirty`
+- **配置**：`datasets=['stock', 'delta', 'bodyfat', 'abalone', 'housing', 'auto-mpg']`, `repeats=100`, `norm=minmax_01`, `metric=centered_euclidean`, `combine=per_attribute`, `disc_shell=nearest_match`, `deduplicate=False`, `loocv_cap=1200`, `seed=42`
+- **备注**：Step 2B-2: Fig. 4 全部六个回归数据集原论文设定(centered_euclidean) 100次基线
+
+### Stock — Fig. 4 回归 RMSE (n=950, Continuous(9), repeats=100)
+| Missing | SNI_RMSE | kNNI_RMSE | Diff(kNNI-SNI) | Mean_s | Time(s) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 5% | 0.6629 | 0.6993 | +0.0364 | 2.21 | 3.5 |
+| 10% | 0.6871 | 0.7324 | +0.0452 | 2.28 | 3.2 |
+| 20% | 0.7156 | 0.7605 | +0.0449 | 2.33 | 2.8 |
+| 40% | 0.7723 | 0.8261 | +0.0538 | 2.28 | 2.1 |
+
+### Delta — Fig. 4 回归 RMSE (n=7129, Continuous(5), Target=Sa (range=0.004300), repeats=100)
+| Missing | SNI_RMSE | kNNI_RMSE | Diff(kNNI-SNI) | Mean_s | Time(s) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 5% | 0.000183 | 0.000193 | +0.000010 | 23.77 | 50.8 |
+| 10% | 0.000182 | 0.000193 | +0.000011 | 23.64 | 61.3 |
+| 20% | 0.000183 | 0.000193 | +0.000011 | 24.06 | 71.7 |
+| 40% | 0.000184 | 0.000195 | +0.000011 | 23.16 | 80.0 |
+
+### BodyFat — Fig. 4 回归 RMSE (n=252, Continuous(13) (已剔除 Density 列对齐 Table 1 的 13 个体测属性), repeats=100)
+| Missing | SNI_RMSE | kNNI_RMSE | Diff(kNNI-SNI) | Mean_s | Time(s) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 5% | 5.2201 | 5.6026 | +0.3825 | 9.92 | 0.2 |
+| 10% | 5.3622 | 5.7171 | +0.3549 | 9.73 | 0.2 |
+| 20% | 5.5621 | 5.9777 | +0.4156 | 8.92 | 0.2 |
+| 40% | 5.6115 | 6.1082 | +0.4967 | 7.83 | 0.2 |
+
+### Abalone — Fig. 4 回归 RMSE (n=4177, Categorical(1:Sex), Continuous(7), Target=Rings, repeats=100)
+| Missing | SNI_RMSE | kNNI_RMSE | Diff(kNNI-SNI) | SNI_NormY | kNNI_NormY | Mean_s | Time(s) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 5% | 2.2569 | 2.1607 | -0.0963 | 0.08061 | 0.07717 | 18.21 | 29.7 |
+| 10% | 2.2474 | 2.1507 | -0.0967 | 0.08027 | 0.07681 | 18.39 | 35.2 |
+| 20% | 2.2587 | 2.1715 | -0.0871 | 0.08067 | 0.07755 | 18.18 | 38.3 |
+| 40% | 2.3025 | 2.2192 | -0.0833 | 0.08223 | 0.07926 | 16.24 | 39.5 |
+
+### Housing — Fig. 4 回归 RMSE (n=506, Binary(1:CHAS), Continuous(12), repeats=100)
+| Missing | SNI_RMSE | kNNI_RMSE | Diff(kNNI-SNI) | Mean_s | Time(s) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 5% | 3.8954 | 4.0396 | +0.1441 | 2.15 | 1.0 |
+| 10% | 3.8410 | 4.0443 | +0.2032 | 2.36 | 0.9 |
+| 20% | 4.1771 | 4.4296 | +0.2525 | 2.44 | 0.9 |
+| 40% | 4.4259 | 4.6489 | +0.2230 | 2.69 | 0.7 |
+
+### Auto-mpg — Fig. 4 回归 RMSE (n=392, Continuous(4), Categorical(3), repeats=100)
+| Missing | SNI_RMSE | kNNI_RMSE | Diff(kNNI-SNI) | Mean_s | Time(s) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 5% | 3.2976 | 3.7618 | +0.4642 | 5.83 | 0.6 |
+| 10% | 3.2615 | 3.7109 | +0.4494 | 6.76 | 0.6 |
+| 20% | 3.2970 | 3.7467 | +0.4497 | 7.66 | 0.5 |
+| 40% | 3.2731 | 3.7233 | +0.4501 | 7.12 | 0.4 |
+
+---
