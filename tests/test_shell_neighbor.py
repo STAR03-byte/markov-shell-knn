@@ -92,3 +92,48 @@ def test_regression_edge_cases():
     model2 = OriginalSNI(s=2, task="regression", deduplicate=True).fit(X, y)
     pred_mid, _ = model2.predict_one(np.array([1.5, 1.5]))
     assert pred_mid == pytest.approx(15.0)
+
+
+def test_batch_predict_matches_scalar_on_iris_and_wine():
+    """严格断言：向量化 predict_batch 与逐点 predict_one 输出 100% 一致。"""
+    from sklearn.datasets import load_iris, load_wine
+    from sni.knni import OriginalKNNI
+    from sni.preprocessing import SNIScaler
+
+    for loader in (load_iris, load_wine):
+        X, y = loader(return_X_y=True)
+        X_tr, y_tr = X[:-30], y[:-30]
+        X_te = X[-30:]
+        scaler = SNIScaler("minmax_01")
+        X_tr = scaler.fit_transform(X_tr)
+        X_te = scaler.transform(X_te)
+
+        for metric in ("euclidean", "centered_euclidean"):
+            for dedup in (False, True):
+                sni = OriginalSNI(
+                    s=10, task="classification", distance_metric=metric, deduplicate=dedup
+                ).fit(X_tr, y_tr)
+                scalar_preds = np.array([sni.predict_one(x)[0] for x in X_te])
+                batch_preds = sni.predict_batch(X_te)
+                assert np.array_equal(scalar_preds, batch_preds)
+
+            knni = OriginalKNNI(k=10, task="classification", distance_metric=metric).fit(
+                X_tr, y_tr
+            )
+            scalar_k = np.array([knni.predict_one(x) for x in X_te])
+            batch_k = knni.predict_batch(X_te)
+            assert np.array_equal(scalar_k, batch_k)
+
+
+def test_batch_regression_matches_scalar():
+    """验证回归模式下 predict_batch 与 predict_one 数值完全一致。"""
+    rng = np.random.default_rng(7)
+    X_tr = rng.uniform(0, 1, size=(60, 5))
+    y_tr = X_tr[:, 0] * 3.0 - X_tr[:, 1] * 2.0 + rng.normal(0, 0.05, size=60)
+    X_te = rng.uniform(0, 1, size=(20, 5))
+
+    for dedup in (False, True):
+        sni = OriginalSNI(s=8, task="regression", deduplicate=dedup).fit(X_tr, y_tr)
+        scalar_preds = np.array([sni.predict_one(x)[0] for x in X_te])
+        batch_preds = sni.predict_batch(X_te)
+        assert np.allclose(scalar_preds, batch_preds, atol=1e-12)

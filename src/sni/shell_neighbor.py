@@ -1,12 +1,27 @@
 """
 纯净复现 Zhang (2011) 原始 Shell-Neighbor Imputation (SNI) 核心算法。
 严格对应原论文 Section 3.1, 3.2 (Definition 1) 与 Section 4.3。
-第一阶段严禁加入任何马尔科夫改进、自定义加权或单侧补壳逻辑。
+新增批量 NumPy 向量化预测与大样本多核 KD-Tree 加速（不改动任何算法数学定义）。
 """
 
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 import numpy as np
+from scipy.spatial.distance import cdist
+from sklearn.neighbors import NearestNeighbors
+
+
+def transform_for_distance(X: np.ndarray, metric: str = "euclidean") -> np.ndarray:
+    """将特征矩阵映射至对应距离空间，使 centered_euclidean 可直接复用高效欧氏检索。"""
+    X = np.asarray(X, dtype=float)
+    if metric == "euclidean":
+        return X
+    elif metric == "centered_euclidean":
+        if X.ndim == 1:
+            return X - np.mean(X)
+        return X - np.mean(X, axis=1, keepdims=True)
+    else:
+        raise ValueError(f"Unsupported distance metric: {metric}")
 
 
 def compute_continuous_distance(
@@ -14,19 +29,48 @@ def compute_continuous_distance(
     x_query: np.ndarray,
     metric: str = "euclidean",
 ) -> np.ndarray:
+    """单点距离计算（保留供单样本解剖与测试使用）。"""
+    X_ref_d = transform_for_distance(X_ref, metric=metric)
+    x_q_d = transform_for_distance(x_query, metric=metric)
+    return np.linalg.norm(X_ref_d - x_q_d, axis=1)
+
+
+def find_k_neighbors_batch(
+    X_train: np.ndarray,
+    X_query: np.ndarray,
+    k: int,
+    metric: str = "euclidean",
+    n_jobs: int = -1,
+    exact_threshold: int = 2500,
+) -> Tuple[np.ndarray, np.ndarray]:
     """
-    计算待测样本 x_query 到参考集 X_ref 的连续属性距离。
-    - "euclidean": Section 3.1 标准欧氏距离
-    - "centered_euclidean": Section 4.2.1 减实例均值后的修正距离
+    批量检索每个待测样本最近的 k 个训练样本索引与距离。
+    - 小样本 (n_train <= exact_threshold): 精确 cdist + mergesort 保证完全确定性；
+    - 大样本 (如 Letter 20000): 多核 KD-Tree 检索 + 按 (dist, idx) 确定性重排。
     """
-    if metric == "euclidean":
-        return np.linalg.norm(X_ref - x_query, axis=1)
-    elif metric == "centered_euclidean":
-        X_ref_centered = X_ref - np.mean(X_ref, axis=1, keepdims=True)
-        x_q_centered = x_query - np.mean(x_query)
-        return np.linalg.norm(X_ref_centered - x_q_centered, axis=1)
-    else:
-        raise ValueError(f"Unsupported distance metric: {metric}")
+    X_tr_d = transform_for_distance(X_train, metric=metric)
+    X_q_d = transform_for_distance(X_query, metric=metric)
+    n_train = X_tr_d.shape[0]
+    k_eff = min(k, n_train)
+
+    if n_train <= exact_threshold:
+        D = cdist(X_q_d, X_tr_d, metric="euclidean")
+        order = np.argsort(D, axis=1, kind="mergesort")[:, :k_eff]
+        rows = np.arange(X_q_d.shape[0])[:, None]
+        dists = D[rows, order]
+        return order, dists
+
+    nn = NearestNeighbors(
+        n_neighbors=k_eff,
+        algorithm="kd_tree",
+        metric="euclidean",
+        n_jobs=n_jobs,
+    ).fit(X_tr_d)
+    dists, idx = nn.kneighbors(X_q_d)
+    # 对可能存在相等距离的近邻按 (dist, idx) 确定性排序
+    order = np.lexsort((idx, dists), axis=1)
+    rows = np.arange(X_q_d.shape[0])[:, None]
+    return idx[rows, order], dists[rows, order]
 
 
 class OriginalSNI:
@@ -41,18 +85,8 @@ class OriginalSNI:
         distance_metric: str = "euclidean",
         deduplicate: bool = False,
         normalize_reg_weights: bool = True,
+        n_jobs: int = -1,
     ):
-        """
-        参数说明（显式记录所有实现约定）:
-        - s: 候选近邻集合 N_T 的大小（原论文 Section 3.1 记为 s，导师表述为 K）
-        - task: "classification" (Section 4.3) 或 "regression" (Section 3.2)
-        - distance_metric: "euclidean" 或 "centered_euclidean"
-        - deduplicate:
-            False (默认): 保留多维重复选中的槽位（忠于原文 Eq.3/Eq.5 及 Case 2 描述）
-            True: 对壳集合去重后再投票/估计（仅用于对照观察）
-        - normalize_reg_weights:
-            仅回归有效。原文 Eq.(4) 的权重和为 m-1，True 时显式除以 sum(w) 防止数值放大。
-        """
         if s < 1:
             raise ValueError("Candidate size s must be >= 1.")
         if task not in ("classification", "regression"):
@@ -62,32 +96,34 @@ class OriginalSNI:
         self.distance_metric = distance_metric
         self.deduplicate = deduplicate
         self.normalize_reg_weights = normalize_reg_weights
+        self.n_jobs = n_jobs
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "OriginalSNI":
         self.X_train_ = np.asarray(X, dtype=float)
         self.y_train_ = np.asarray(y)
         if self.task == "classification":
+            self.classes_, self.y_train_enc_ = np.unique(
+                self.y_train_, return_inverse=True
+            )
+            self.global_counts_arr_ = np.bincount(
+                self.y_train_enc_, minlength=len(self.classes_)
+            )
             self.global_class_counts_ = Counter(self.y_train_)
         return self
 
     def find_shell(self, x_query: np.ndarray) -> Dict:
-        """
-        对单个待测样本严格执行两阶段成壳（Section 3.1 & Section 3.2 Definition 1）。
-        """
+        """单样本完整两阶段成壳（保留全部中间诊断字段，供 2D 验证与单样本解剖）。"""
         x_query = np.asarray(x_query, dtype=float)
         n_samples, n_features = self.X_train_.shape
         k_eff = min(self.s, n_samples)
 
-        # === Step 1 (Section 3.1): 初筛距离最近的 s 个完整样本形成候选集 N_T ===
         dists = compute_continuous_distance(
             self.X_train_, x_query, metric=self.distance_metric
         )
-        # argsort(kind="mergesort") 保证距离完全相同时索引顺序确定可复现
         cand_indices = np.argsort(dists, kind="mergesort")[:k_eff]
         cand_X = self.X_train_[cand_indices]
         cand_dists = dists[cand_indices]
 
-        # === Step 2 (Section 3.2 Definition 1): 在 N_T 内逐维寻找左近邻 T_i^- 和右近邻 T_i^+ ===
         selected_slots: List[int] = []
         per_dim_shell: List[Tuple[Optional[int], Optional[int]]] = []
         missing_sides = 0
@@ -95,10 +131,8 @@ class OriginalSNI:
         for d in range(n_features):
             diffs = cand_X[:, d] - x_query[d]
 
-            # 左近邻: X_{jd} <= X_{ld} 中取 X_{jd} 最大（即 diff <= 0 且 |diff| 最小）
             left_local_ids = np.where(diffs <= 0.0)[0]
             if left_local_ids.size > 0:
-                # 约定：若单维坐标完全相同，以全局距离更近、索引更小者打破平局
                 best_left_local = min(
                     left_local_ids,
                     key=lambda idx: (abs(diffs[idx]), cand_dists[idx], cand_indices[idx]),
@@ -106,11 +140,9 @@ class OriginalSNI:
                 left_idx = int(cand_indices[best_left_local])
                 selected_slots.append(left_idx)
             else:
-                # Case 1: 左侧无候选点，原论文直接放弃 (simply give up)
                 left_idx = None
                 missing_sides += 1
 
-            # 右近邻: X_{jd} >= X_{ld} 中取 X_{jd} 最小（即 diff >= 0 且 |diff| 最小）
             right_local_ids = np.where(diffs >= 0.0)[0]
             if right_local_ids.size > 0:
                 best_right_local = min(
@@ -120,7 +152,6 @@ class OriginalSNI:
                 right_idx = int(cand_indices[best_right_local])
                 selected_slots.append(right_idx)
             else:
-                # Case 1: 右侧无候选点，原论文直接放弃
                 right_idx = None
                 missing_sides += 1
 
@@ -142,26 +173,25 @@ class OriginalSNI:
         }
 
     def predict_one(self, x_query: np.ndarray) -> Tuple:
-        """预测单个样本并返回详细成壳诊断信息。"""
+        """单样本预测并返回详细成壳字典。"""
         info = self.find_shell(x_query)
         dists = info["all_dists"]
-
         active_indices = (
             info["unique_shell_indices"] if self.deduplicate else info["selected_slots"]
         )
 
-        # 空壳兜底约定（理论上只要 s >= 1 且属性非 NaN，每维至少存在一侧，不会为空；仍做防御保护）
         if len(active_indices) == 0:
             fallback_idx = info["cand_indices"][0]
             info["used_fallback"] = True
             return self.y_train_[fallback_idx], info
 
         info["used_fallback"] = False
-
         if self.task == "classification":
-            return self._predict_discrete(active_indices, info["unique_shell_indices"], dists), info
-        else:
-            return self._predict_continuous(active_indices, dists), info
+            return (
+                self._predict_discrete(active_indices, info["unique_shell_indices"], dists),
+                info,
+            )
+        return self._predict_continuous(active_indices, dists), info
 
     def _predict_discrete(
         self,
@@ -169,54 +199,195 @@ class OriginalSNI:
         unique_shell_indices: List[int],
         dists: np.ndarray,
     ):
-        """
-        Section 4.3 离散类别预测：
-        1. 对选出的壳近邻按类别计数，取多数类（major class）；
-        2. 平票规则 1：比较平票类别在整个训练集 D 中的总频次；
-        3. 平票规则 2：若仍平票，比较平票类别在壳内距离待测样本 T 最近的样本距离。
-        """
         votes = Counter(self.y_train_[voting_indices])
         max_vote = max(votes.values())
         tied = [cls for cls, cnt in votes.items() if cnt == max_vote]
-
         if len(tied) == 1:
             return tied[0]
 
-        # 平票规则 1: 全局频次
         max_global = max(self.global_class_counts_[cls] for cls in tied)
-        tied_step2 = [cls for cls in tied if self.global_class_counts_[cls] == max_global]
+        tied_step2 = [
+            cls for cls in tied if self.global_class_counts_[cls] == max_global
+        ]
         if len(tied_step2) == 1:
             return tied_step2[0]
 
-        # 平票规则 2: 壳内到 T 距离最近者
         return min(
             tied_step2,
-            key=lambda cls: min(
-                dists[idx] for idx in unique_shell_indices if self.y_train_[idx] == cls
+            key=lambda cls: (
+                min(dists[idx] for idx in unique_shell_indices if self.y_train_[idx] == cls),
+                cls,
             ),
         )
 
     def _predict_continuous(self, shell_indices: List[int], dists: np.ndarray) -> float:
-        """
-        Section 3.2 Eq.(4) & Eq.(5) 连续目标估计。
-        """
         shell_y = self.y_train_[shell_indices].astype(float)
         shell_d = dists[shell_indices]
         m = len(shell_indices)
-
         if m == 1:
             return float(shell_y[0])
-
         total_d = float(np.sum(shell_d))
         if total_d == 0.0:
             return float(np.mean(shell_y))
-
-        # 原论文 Eq. (4)
         weights = 1.0 - (shell_d / total_d)
         if self.normalize_reg_weights:
             weights = weights / np.sum(weights)
         return float(np.sum(weights * shell_y))
 
-    def predict(self, X_test: np.ndarray) -> np.ndarray:
+    def predict_batch(
+        self,
+        X_test: np.ndarray,
+        precomputed_neighbors: Optional[Tuple[np.ndarray, np.ndarray]] = None,
+        return_diagnostics: bool = False,
+        batch_size: int = 2000,
+    ):
+        """
+        矩阵向量化批量预测（数学上与 predict_one 严格等价）。
+        支持传入外部预检索的 (cand_indices, cand_dists) 以避免与 kNNI 重复搜近邻。
+        """
         X_test = np.asarray(X_test, dtype=float)
-        return np.array([self.predict_one(x)[0] for x in X_test])
+        n_test, n_features = X_test.shape
+        k_eff = min(self.s, self.X_train_.shape[0])
+
+        if precomputed_neighbors is None:
+            cand_idx_all, cand_dists_all = find_k_neighbors_batch(
+                self.X_train_,
+                X_test,
+                k=k_eff,
+                metric=self.distance_metric,
+                n_jobs=self.n_jobs,
+            )
+        else:
+            cand_idx_all = precomputed_neighbors[0][:, :k_eff]
+            cand_dists_all = precomputed_neighbors[1][:, :k_eff]
+
+        preds_chunks = []
+        diag_shell_sizes = []
+        diag_miss_ratios = []
+        diag_rep_ratios = []
+        diag_max_reps = []
+
+        for start in range(0, n_test, batch_size):
+            end = min(start + batch_size, n_test)
+            X_q = X_test[start:end]
+            cand_idx = cand_idx_all[start:end]
+            cand_dists = cand_dists_all[start:end]
+            B = end - start
+            row_ids = np.arange(B)
+
+            # 在原始归一化坐标轴上逐维求左右近邻 (Definition 1)
+            cand_X = self.X_train_[cand_idx]  # (B, k_eff, d)
+            diffs = cand_X - X_q[:, None, :]  # (B, k_eff, d)
+
+            # cand_idx 已按 (dist, train_idx) 升序排好，argmin 自动打破单维坐标平局
+            has_left = np.any(diffs <= 0.0, axis=1)
+            left_score = np.where(diffs <= 0.0, -diffs, np.inf)
+            left_pos = np.argmin(left_score, axis=1)  # (B, d)
+
+            has_right = np.any(diffs >= 0.0, axis=1)
+            right_score = np.where(diffs >= 0.0, diffs, np.inf)
+            right_pos = np.argmin(right_score, axis=1)  # (B, d)
+
+            slot_counts = np.zeros((B, k_eff), dtype=np.int32)
+            for dim in range(n_features):
+                ml = has_left[:, dim]
+                if np.any(ml):
+                    slot_counts[row_ids[ml], left_pos[ml, dim]] += 1
+                mr = has_right[:, dim]
+                if np.any(mr):
+                    slot_counts[row_ids[mr], right_pos[mr, dim]] += 1
+
+            in_shell = slot_counts > 0
+            weights_int = in_shell.astype(np.int32) if self.deduplicate else slot_counts
+
+            if return_diagnostics:
+                u_sizes = in_shell.sum(axis=1)
+                miss_sides = (2 * n_features) - (has_left.sum(axis=1) + has_right.sum(axis=1))
+                diag_shell_sizes.append(u_sizes.astype(float))
+                diag_miss_ratios.append(miss_sides / (2.0 * n_features))
+                valid_u = u_sizes > 0
+                rep_pts = (slot_counts > 1).sum(axis=1)
+                diag_rep_ratios.append(rep_pts[valid_u] / u_sizes[valid_u])
+                diag_max_reps.append(slot_counts.max(axis=1)[valid_u].astype(float))
+
+            if self.task == "classification":
+                n_classes = len(self.classes_)
+                cand_y_enc = self.y_train_enc_[cand_idx]  # (B, k_eff)
+                flat_bins = (row_ids[:, None] * n_classes + cand_y_enc).ravel()
+                votes = np.rint(
+                    np.bincount(
+                        flat_bins,
+                        weights=weights_int.ravel(),
+                        minlength=B * n_classes,
+                    )
+                ).astype(np.int32).reshape(B, n_classes)
+
+                max_votes = votes.max(axis=1, keepdims=True)
+                is_max = votes == max_votes
+                n_tied = is_max.sum(axis=1)
+                pred_enc = np.argmax(votes, axis=1)
+
+                # 空壳兜底保护
+                empty_rows = weights_int.sum(axis=1) == 0
+                if np.any(empty_rows):
+                    pred_enc[empty_rows] = cand_y_enc[empty_rows, 0]
+
+                # 仅对平票行执行 Section 4.3 两级精确平票打破
+                tied_rows = np.where((n_tied > 1) & (~empty_rows))[0]
+                for r in tied_rows:
+                    tied_cls = np.where(is_max[r])[0]
+                    # 规则 1: 全局频次
+                    g_cnts = self.global_counts_arr_[tied_cls]
+                    step2_cls = tied_cls[g_cnts == g_cnts.max()]
+                    if step2_cls.size == 1:
+                        pred_enc[r] = step2_cls[0]
+                        continue
+                    # 规则 2: 壳内到待测点最近距离
+                    shell_mask = in_shell[r]
+                    shell_y_r = cand_y_enc[r, shell_mask]
+                    shell_d_r = cand_dists[r, shell_mask]
+                    best_c = min(
+                        step2_cls,
+                        key=lambda c: (float(np.min(shell_d_r[shell_y_r == c])), int(c)),
+                    )
+                    pred_enc[r] = best_c
+
+                preds_chunks.append(self.classes_[pred_enc])
+            else:
+                # 连续目标回归 Eq. (4)–(5)
+                cand_y_f = self.y_train_[cand_idx].astype(float)
+                m_arr = weights_int.sum(axis=1)
+                total_d = (weights_int * cand_dists).sum(axis=1)
+                preds_r = np.empty(B, dtype=float)
+                for r in range(B):
+                    m = int(m_arr[r])
+                    if m == 0:
+                        preds_r[r] = cand_y_f[r, 0]
+                    elif m == 1:
+                        pos = int(np.argmax(weights_int[r]))
+                        preds_r[r] = cand_y_f[r, pos]
+                    elif total_d[r] == 0.0:
+                        preds_r[r] = float(
+                            np.sum(weights_int[r] * cand_y_f[r]) / m
+                        )
+                    else:
+                        w = weights_int[r] * (1.0 - cand_dists[r] / total_d[r])
+                        if self.normalize_reg_weights:
+                            w = w / np.sum(w)
+                        preds_r[r] = float(np.sum(w * cand_y_f[r]))
+                preds_chunks.append(preds_r)
+
+        preds = np.concatenate(preds_chunks)
+        if not return_diagnostics:
+            return preds
+
+        diagnostics = {
+            "avg_shell_size": float(np.mean(np.concatenate(diag_shell_sizes))),
+            "missing_side_ratio": float(np.mean(np.concatenate(diag_miss_ratios))),
+            "repeat_point_ratio": float(np.mean(np.concatenate(diag_rep_ratios))),
+            "avg_max_repeat": float(np.mean(np.concatenate(diag_max_reps))),
+        }
+        return preds, diagnostics
+
+    def predict(self, X_test: np.ndarray) -> np.ndarray:
+        return self.predict_batch(X_test, return_diagnostics=False)
