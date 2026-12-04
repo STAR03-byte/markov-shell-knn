@@ -7,3 +7,8 @@ results/*.csv
 results/*.png
 .DS_Store
 .vscode/
+
+# Phase 2 large artifacts (manifests are explicitly tracked)
+data/phase2/datasets/*.npz
+data/phase2/splits/*.npz
+results/phase2/
