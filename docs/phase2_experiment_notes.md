@@ -65,3 +65,17 @@
 
 ### 4. 下一步（Step 2.2 切入点）
 * 先针对模块 C 开展严格的单变量原子消融：排查 `diff == 0` 槽位去偏、样本级距离衰减，以及严格区分并折内零泄漏对比 **MI / CMI / mRMR / IAMB 马尔科夫毯** 四类特征依赖方法。
+
+---
+
+## Step 2.2A 前置筹备、规范 v1.4 定稿与只读审计归档（2026-12-13）
+
+* **仓库整理（commit `a6a947a`，已推送至 `origin/main`）**：阶段一脚本、测试与结果已收纳至 `experiments/phase1/`、`tests/phase1/`、`results/phase1/`，`docs/experiment_notes.md` 更名为 `docs/phase1_experiment_notes.md`；`src/sni/` 零改动，`pytest -v` 16/16 全绿。
+* **规范定稿（v1.4 审阅通过）**：
+  * 明确执行顺序：先跑 Step 2.2A-0（基于 Step 2.1 基线的 Heart 细粒度诊断），再跑 Step 2.2A-1（`SNI-DimCap` 独立消融 + Heart 对照诊断）；本阶段不叠加逆距离衰减，不提前进入 2.2A-2 或 2.2B（MI/CMI/mRMR/IAMB）。
+  * 容差测试拆分为正容差 7 点数学测试、零容差 3 点数学测试与 Step 2.1 基线一致性测试（仅在 `tol_exp = tol_base` 时比对）；空壳票权占比严格记 `NaN` 且逐样本计算后汇总。
+  * 主确认性指标锁定 `Accuracy`，主比较 `SNI-DimCap vs SNI-Multi` 区分 F2-Primary（8 纯数值 × 4 K，$m=32$）与 F3-Primary（Heart × 4 K，$m=4$），跨场景联合结论合并 36 项做 Holm 校正；辅助比较合并校正（$m=96/12$）；多数据集事后检验标注为基于正态近似的 Bonferroni-Dunn 型控制算法比较（辅助低功效分析）。
+* **只读基线核查与 9 数据集 50 折微差带审计（门禁 PASS）**：
+  * 核查 `src/msni/baselines.py::compute_shell_slots_by_index` 确认为严格零容差（`tol_base = 0.0`），锁定 `DEFAULT_SHELL_TOL = 0.0`；
+  * 全部 9 个数据集 × 5×10 折 × $K=30$ 扫描结果：`0 < |diff| <= 1e-12` 全部为 **0**（最小正差 `5.000e-06`），容差对齐零冲突。
+* **当前断点**：`src/msni/dimcap.py` 与 `src/msni/stats.py` 增量代码已就绪，待写入本地后继续完成 `heart_diagnostics.py`、14 项新测试与正式实验。
