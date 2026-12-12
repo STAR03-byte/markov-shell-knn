@@ -12,3 +12,7 @@ results/*.png
 data/phase2/datasets/*.npz
 data/phase2/splits/*.npz
 results/phase2/
+
+# Phase 1 archived results & shared run history
+results/phase1/
+results/run_history.jsonl

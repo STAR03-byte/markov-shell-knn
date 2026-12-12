@@ -13,7 +13,7 @@ from sklearn.datasets import load_iris, load_wine
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from sni.experiment_logger import log_experiment_run

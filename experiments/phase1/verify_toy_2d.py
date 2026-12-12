@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 
 # 将 src 加入模块搜索路径
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from sni.shell_neighbor import OriginalSNI
