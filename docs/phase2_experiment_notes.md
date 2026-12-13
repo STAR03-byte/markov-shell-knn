@@ -110,3 +110,17 @@
   1. **性能有效性**：主确认性指标 `Accuracy` 在 **F2-Primary（$m=32$）** 与 **F3-Primary（$m=4$）** 下全部 $p_{\text{Holm}} = 1.0000$（Heart 仅 $+0.22\% \sim +0.48\%$，纯数值上未观察到统计显著退化）；次要指标中 `Heart` 的 `Brier`（$-0.0215 \sim -0.0287, p_{\text{Holm}} \le 0.004$）与 `Log-Loss`（$-0.0318 \sim -0.0428, p_{\text{Holm}} \le 0.002$）显著改善，但 `Ionosphere` 的 `Brier` 与 `Log-Loss` 显著退化（$p_{\text{Holm}} \le 0.004$）。
   2. **机制有效性**：`SNI-DimCap` 按预期将 Heart 总票数由 `24.5~25.8` 降至 `15.2~15.6`，并将单点票权 `>50%` 比例由 `92.7%` 降至 `63.3%`（$K=10$）；但由于跨维平局仍使 `1-NN` 独占 `99.96%` 样本的最高票且中位票权仍超 `53%`，硬预测变动率仅 `1.11% ~ 1.41%`。
   3. **裁决与下一步**：当前实验未能提供足够证据支持 `SNI-DimCap` 改善分类性能，**客观淘汰 `SNI-DimCap` 作为通用分类改进模块**（不据此严格证伪双槽因果假设，完整保留机制诊断数据），按计划独立进入 **Step 2.2A-2（样本级逆距离衰减独立消融）**。
+
+---
+
+### Step 2.2A-2 样本级逆距离衰减（`*-Dist`）独立消融实验归档（2026-12-13）
+
+* **工程与门禁验收**：
+  * 冻结规范文档：`docs/step2_2a2_spec_v1.3_final.md`（三轮审阅通过，已同步双端留档）；
+  * 新增模块与脚本：`src/msni/distance_decay.py`、`tests/phase2/test_step2_2a2_distance_decay.py`（10 项测试 D1–D10）、`experiments/phase2/run_step2_2a2_distance_decay.py`；
+  * 全量 `pytest -v` **40/40 通过**；`src/sni/` 与 `src/msni/baselines.py` 保持零改动；全量 9 数据集 × 4 $K$ × 5×10 折实验耗时 `59.04s`，7 张结果 CSV 与 `run_meta.json` 已落盘至 `results/phase2/step2_2a2_distance_decay/`，并自动记入 `docs/auto_run_log.md`。
+* **完整实证结论（F2 与 F3 完整报告）**：
+  1. **主确认性指标 `Accuracy`**：在 `F2-Confirmatory-2Var`（$m=64$，纯数值）、`F3-Confirmatory-2Var`（$m=8$，Heart）及跨场景联合 `F2+F3-Combined-2Var`（$m=72$）下均未通过 Holm 校正（`min p_Holm = 0.27`；`Sonar` 上 `SNI-Set-Dist` $K=10$ `+5.53%`, `SNI-Multi-Dist` $K=20$ `+5.63%` 仅名义改善；`Heart` 上 `SNI-Multi-Dist` 仍卡在 `75.48% ~ 75.52%`）。
+  2. **概率校准（支持性指标）**：`SNI-Set-Dist` 在 `Wine`、`Breast Cancer`、`Ionosphere`、`Sonar`、`Glass`（$K=30$ `dLogLoss=-0.0799, p_72<0.001`）与 `Vehicle` 上极显著改善 `Brier` 与 `Log-Loss`（$p_{72} \le 0.03$），且不损害 `Pima`/`Heart`；`SNI-Multi-Dist` 则在 `Pima` 与 `Heart` 上显著恶化校准（$p_{72} \le 0.03$）。
+  3. **机制诊断**：全部数据集平均壳距离严格收缩（$\bar{d}_{w^{(1)}} \le \bar{d}_{w^{(0)}}$）；`SNI-Multi-Dist` 在连续数据上存在 `0.6% ~ 20.2%` 样本 $\text{ESS}_1 > \text{ESS}_0$ 反向增加，但在 `Heart` 上因 `1-NN` 兼有最高重数与最近距离导致最大票权均值升至 `72.9%`（双重放大“马太效应”）。
+* **客观裁决与下一步**：当前实验未能提供足够证据支持单独引入样本级逆距离衰减改善主分类准确率，不将其固化为通用默认分类基底；完整保留校准与机制发现，正式进入 **Step 2.2B（折内零泄漏特征依赖权重独立消融：MI / CMI / mRMR / IAMB 马尔科夫毯）**。

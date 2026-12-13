@@ -662,3 +662,85 @@
 | heart | heart_mixed | 30 | 75.89 | 76.11 | +0.22 | 0.7492 | 1.0000 |
 
 ---
+## [2026-12-13 22:23:31] Step 2.2A-2: 样本级逆距离衰减 (*-Dist) 独立消融 (9 数据集 × 4 K × 5×10 折)
+- **脚本**：`experiments/phase2/run_step2_2a2_distance_decay.py` | **Git**：`49ce866-dirty`
+- **配置**：`datasets=9`, `K=[5, 10, 20, 30]`, `repeats=None`, `tol=0.0`, `kernel=1/d`
+- **备注**：Step 2.2A-2 样本级逆距离衰减(*-Dist) 9数据集×4K×50折独立消融
+
+### Step 2.2A-2 主确认性指标 Accuracy 对照 (Multi-Dist & Set-Dist, 5×10 折)
+| Dataset | Scenario | K | Variant | Base(%) | Dist(%) | Delta(%) | p_raw | p_Holm_Scen | p_Holm_72 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | pure_numeric | 5 | SNI-Multi-Dist | 94.13 | 94.13 | +0.00 | 1.0000 | 1.0000 | 1.0000 |
+| iris | pure_numeric | 5 | SNI-Set-Dist | 95.27 | 95.27 | +0.00 | 1.0000 | 1.0000 | 1.0000 |
+| iris | pure_numeric | 10 | SNI-Multi-Dist | 94.73 | 94.60 | -0.13 | 0.6990 | 1.0000 | 1.0000 |
+| iris | pure_numeric | 10 | SNI-Set-Dist | 95.00 | 95.13 | +0.13 | 0.8256 | 1.0000 | 1.0000 |
+| iris | pure_numeric | 20 | SNI-Multi-Dist | 94.53 | 94.27 | -0.27 | 0.5768 | 1.0000 | 1.0000 |
+| iris | pure_numeric | 20 | SNI-Set-Dist | 94.33 | 94.53 | +0.20 | 0.7866 | 1.0000 | 1.0000 |
+| iris | pure_numeric | 30 | SNI-Multi-Dist | 94.27 | 94.07 | -0.20 | 0.6324 | 1.0000 | 1.0000 |
+| iris | pure_numeric | 30 | SNI-Set-Dist | 93.93 | 94.40 | +0.47 | 0.5889 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 5 | SNI-Multi-Dist | 97.25 | 97.08 | -0.17 | 0.7122 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 5 | SNI-Set-Dist | 96.12 | 96.24 | +0.11 | 0.6991 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 10 | SNI-Multi-Dist | 96.69 | 96.63 | -0.05 | 0.9314 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 10 | SNI-Set-Dist | 97.08 | 96.69 | -0.40 | 0.6127 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 20 | SNI-Multi-Dist | 97.02 | 96.74 | -0.28 | 0.5284 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 20 | SNI-Set-Dist | 97.30 | 96.85 | -0.45 | 0.5506 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 30 | SNI-Multi-Dist | 96.85 | 96.69 | -0.17 | 0.8053 | 1.0000 | 1.0000 |
+| wine | pure_numeric | 30 | SNI-Set-Dist | 96.69 | 96.69 | +0.00 | 1.0000 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 5 | SNI-Multi-Dist | 96.87 | 96.87 | -0.00 | 0.9994 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 5 | SNI-Set-Dist | 96.78 | 96.78 | +0.00 | 1.0000 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 10 | SNI-Multi-Dist | 97.33 | 97.35 | +0.02 | 0.9044 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 10 | SNI-Set-Dist | 96.70 | 97.19 | +0.49 | 0.2728 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 20 | SNI-Multi-Dist | 97.08 | 97.26 | +0.18 | 0.3981 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 20 | SNI-Set-Dist | 96.17 | 96.64 | +0.47 | 0.1631 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 30 | SNI-Multi-Dist | 96.73 | 97.08 | +0.35 | 0.2565 | 1.0000 | 1.0000 |
+| breast_cancer | pure_numeric | 30 | SNI-Set-Dist | 95.78 | 96.03 | +0.25 | 0.3793 | 1.0000 | 1.0000 |
+| ionosphere | pure_numeric | 5 | SNI-Multi-Dist | 89.09 | 89.43 | +0.34 | 0.4084 | 1.0000 | 1.0000 |
+| ionosphere | pure_numeric | 5 | SNI-Set-Dist | 83.90 | 85.10 | +1.20 | 0.0683 | 1.0000 | 1.0000 |
+| ionosphere | pure_numeric | 10 | SNI-Multi-Dist | 89.26 | 89.69 | +0.43 | 0.2936 | 1.0000 | 1.0000 |
+| ionosphere | pure_numeric | 10 | SNI-Set-Dist | 83.50 | 85.19 | +1.68 | 0.0312 | 1.0000 | 1.0000 |
+| ionosphere | pure_numeric | 20 | SNI-Multi-Dist | 89.03 | 89.46 | +0.43 | 0.3987 | 1.0000 | 1.0000 |
+| ionosphere | pure_numeric | 20 | SNI-Set-Dist | 81.65 | 83.85 | +2.19 | 0.0092 | 0.5599 | 0.6333 |
+| ionosphere | pure_numeric | 30 | SNI-Multi-Dist | 89.40 | 89.66 | +0.25 | 0.6041 | 1.0000 | 1.0000 |
+| ionosphere | pure_numeric | 30 | SNI-Set-Dist | 81.74 | 83.48 | +1.74 | 0.0797 | 1.0000 | 1.0000 |
+| sonar | pure_numeric | 5 | SNI-Multi-Dist | 83.12 | 84.71 | +1.59 | 0.2017 | 1.0000 | 1.0000 |
+| sonar | pure_numeric | 5 | SNI-Set-Dist | 80.87 | 82.12 | +1.25 | 0.1620 | 1.0000 | 1.0000 |
+| sonar | pure_numeric | 10 | SNI-Multi-Dist | 77.55 | 81.78 | +4.23 | 0.0078 | 0.4806 | 0.5426 |
+| sonar | pure_numeric | 10 | SNI-Set-Dist | 70.34 | 75.87 | +5.53 | 0.0043 | 0.2727 | 0.3068 |
+| sonar | pure_numeric | 20 | SNI-Multi-Dist | 74.47 | 80.10 | +5.63 | 0.0063 | 0.3994 | 0.4501 |
+| sonar | pure_numeric | 20 | SNI-Set-Dist | 70.05 | 72.98 | +2.93 | 0.0282 | 1.0000 | 1.0000 |
+| sonar | pure_numeric | 30 | SNI-Multi-Dist | 75.14 | 79.38 | +4.23 | 0.0449 | 1.0000 | 1.0000 |
+| sonar | pure_numeric | 30 | SNI-Set-Dist | 70.34 | 73.70 | +3.36 | 0.0599 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 5 | SNI-Multi-Dist | 70.93 | 71.03 | +0.10 | 0.9457 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 5 | SNI-Set-Dist | 67.15 | 70.05 | +2.89 | 0.1779 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 10 | SNI-Multi-Dist | 72.24 | 71.92 | -0.33 | 0.8103 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 10 | SNI-Set-Dist | 66.92 | 69.58 | +2.66 | 0.1868 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 20 | SNI-Multi-Dist | 74.81 | 72.85 | -1.96 | 0.2563 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 20 | SNI-Set-Dist | 69.58 | 71.17 | +1.59 | 0.4575 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 30 | SNI-Multi-Dist | 75.37 | 72.48 | -2.90 | 0.1075 | 1.0000 | 1.0000 |
+| glass | pure_numeric | 30 | SNI-Set-Dist | 69.25 | 71.59 | +2.34 | 0.2374 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 5 | SNI-Multi-Dist | 70.97 | 71.13 | +0.17 | 0.7404 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 5 | SNI-Set-Dist | 70.40 | 71.05 | +0.65 | 0.3820 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 10 | SNI-Multi-Dist | 70.66 | 70.87 | +0.21 | 0.7657 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 10 | SNI-Set-Dist | 69.43 | 69.93 | +0.50 | 0.6003 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 20 | SNI-Multi-Dist | 70.34 | 70.70 | +0.35 | 0.6132 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 20 | SNI-Set-Dist | 68.90 | 69.65 | +0.74 | 0.4328 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 30 | SNI-Multi-Dist | 69.63 | 70.39 | +0.75 | 0.3970 | 1.0000 | 1.0000 |
+| vehicle | pure_numeric | 30 | SNI-Set-Dist | 67.72 | 68.82 | +1.10 | 0.1559 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 5 | SNI-Multi-Dist | 72.68 | 71.88 | -0.81 | 0.2250 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 5 | SNI-Set-Dist | 74.74 | 74.51 | -0.23 | 0.7446 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 10 | SNI-Multi-Dist | 73.75 | 72.42 | -1.33 | 0.0687 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 10 | SNI-Set-Dist | 75.22 | 74.99 | -0.23 | 0.7737 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 20 | SNI-Multi-Dist | 74.32 | 72.86 | -1.46 | 0.0741 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 20 | SNI-Set-Dist | 75.69 | 75.51 | -0.18 | 0.7990 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 30 | SNI-Multi-Dist | 74.84 | 73.26 | -1.59 | 0.0521 | 1.0000 | 1.0000 |
+| pima | pure_numeric | 30 | SNI-Set-Dist | 75.91 | 75.99 | +0.08 | 0.9227 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 5 | SNI-Multi-Dist | 75.52 | 75.48 | -0.04 | 0.9044 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 5 | SNI-Set-Dist | 79.81 | 79.93 | +0.11 | 0.9064 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 10 | SNI-Multi-Dist | 75.63 | 75.48 | -0.15 | 0.6990 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 10 | SNI-Set-Dist | 80.85 | 81.07 | +0.22 | 0.8489 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 20 | SNI-Multi-Dist | 75.81 | 75.48 | -0.33 | 0.3764 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 20 | SNI-Set-Dist | 82.22 | 81.89 | -0.33 | 0.8069 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 30 | SNI-Multi-Dist | 75.89 | 75.52 | -0.37 | 0.4404 | 1.0000 | 1.0000 |
+| heart | heart_mixed | 30 | SNI-Set-Dist | 80.30 | 79.70 | -0.59 | 0.6531 | 1.0000 | 1.0000 |
+
+---
