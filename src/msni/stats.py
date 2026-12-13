@@ -257,7 +257,10 @@ def friedman_holm_posthoc(
 
     # Friedman 总体检验 + Iman-Davenport 修正 F 检验
     if k_alg >= 3:
-        f_stat, f_p = _scipy_stats.friedmanchisquare(*[scores[:, j] for j in range(k_alg)])
+        if np.all(np.ptp(rank_mat, axis=1) == 0.0):
+            f_stat, f_p = 0.0, 1.0
+        else:
+            f_stat, f_p = _scipy_stats.friedmanchisquare(*[scores[:, j] for j in range(k_alg)])
         friedman_stat = 0.0 if np.isnan(f_stat) else float(f_stat)
         friedman_p = 1.0 if np.isnan(f_p) else float(f_p)
     else:
