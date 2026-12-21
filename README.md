@@ -28,6 +28,13 @@ markov-shell-knn/
 │   ├── phase1/              # 阶段一 9 项核心成壳与边界单元测试
 │   └── phase2/              # 阶段二 31 项协议、防泄漏、统计与消融门禁测试
 └── docs/                    # 冻结实验规范文档、研究笔记与自动运行日志
+```
 
+## 三、快速验证与测试
 
+激活虚拟环境后，运行全量自动化测试门禁（当前 **40/40 passed**）：
 
+```bash
+source .venv/bin/activate
+PYTHONPATH=src pytest -v
+```
