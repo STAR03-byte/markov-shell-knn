@@ -10,9 +10,9 @@
 ## Step 2.1：双轨基准评测台与 5×10 折基线实验（2026-12-04 完成）
 
 ### 1. 工程隔离、协议测试与 SHA-256 固化验收
-* **代码隔离**：`git status --short src/sni/` 为空，确认阶段一代码零修改。
-* **自动化测试**：`pytest -v` 全部 **16 项通过（`16 passed in 1.58s`）**（阶段一 9 项 + 阶段二协议 7 项，验证折内零泄漏填补/零方差剔除、SHA-256 防篡改、索引级壳计数、变维逐样本壳恒等式、DW-kNN 零距保护、Nadeau & Bengio 50 折校正系数 `0.27`）。
-* **9 个日常数据集与 5×10 折分层划分（`seed=2026`）SHA-256 双重校验通过**：
+- **代码隔离**：`git status --short src/sni/` 为空，确认阶段一代码零修改。
+- **自动化测试**：`pytest -v` 全部 **16 项通过（`16 passed in 1.58s`）**（阶段一 9 项 + 阶段二协议 7 项，验证折内零泄漏填补/零方差剔除、SHA-256 防篡改、索引级壳计数、变维逐样本壳恒等式、DW-kNN 零距保护、Nadeau & Bengio 50 折校正系数 `0.27`）。
+- **9 个日常数据集与 5×10 折分层划分（`seed=2026`）SHA-256 双重校验通过**：
 
 | 数据集 Key | 形状 | 类别数 | 静态 NaN | MinFoldCls | Data SHA-256 (前12位) | Split SHA-256 (前12位) | 属性分组标记 |
 | :--- | :---: | :-: | :-: | :-: | :---: | :---: | :--- |
@@ -51,7 +51,7 @@
 | 30 | **83.48%** / 0.4195 | 83.00% / **0.4133** | 75.89% / 0.6499 | 80.30% / 0.5763 | `7.38 / 25.78 / 0.83%` |
 
 #### （3）Track A（原论文参数设定对照线：`paper_zscore_range + centered_euclidean`，非缺失值插值复现）
-* `centered_euclidean` 显著削弱了 `kNN` 在 `Iris` (`85.7~87.5%`)、`Breast Cancer` (`90.2~93.6%`)、`Ionosphere` (`68.1~82.8%`) 上的表现；但在 `Pima` 与 `Heart` 上，`SNI-Multi` 依然全面落后于去重版 `SNI-Set`（`Heart` 同样卡死在 `75.4% ~ 75.8%`），印证双轨隔离的必要性。
+- `centered_euclidean` 显著削弱了 `kNN` 在 `Iris` (`85.7~87.5%`)、`Breast Cancer` (`90.2~93.6%`)、`Ionosphere` (`68.1~82.8%`) 上的表现；但在 `Pima` 与 `Heart` 上，`SNI-Multi` 依然全面落后于去重版 `SNI-Set`（`Heart` 同样卡死在 `75.4% ~ 75.8%`），印证双轨隔离的必要性。
 
 ---
 
@@ -64,49 +64,33 @@
 ---
 
 ### 4. 下一步（Step 2.2 切入点）
-* 先针对模块 C 开展严格的单变量原子消融：排查 `diff == 0` 槽位去偏、样本级距离衰减，以及严格区分并折内零泄漏对比 **MI / CMI / mRMR / IAMB 马尔科夫毯** 四类特征依赖方法。
+- 先针对模块 C 开展严格的单变量原子消融：排查 `diff == 0` 槽位去偏、样本级距离衰减，以及严格区分并折内零泄漏对比 **MI / CMI / mRMR / IAMB 马尔科夫毯** 四类特征依赖方法。
 
 ---
 
 ## Step 2.2A 前置筹备、规范 v1.4 定稿与只读审计归档（2026-12-13）
 
-* **仓库整理（commit `a6a947a`，已推送至 `origin/main`）**：阶段一脚本、测试与结果已收纳至 `experiments/phase1/`、`tests/phase1/`、`results/phase1/`，`docs/experiment_notes.md` 更名为 `docs/phase1_experiment_notes.md`；`src/sni/` 零改动，`pytest -v` 16/16 全绿。
-* **规范定稿（v1.4 审阅通过）**：
-  * 明确执行顺序：先跑 Step 2.2A-0（基于 Step 2.1 基线的 Heart 细粒度诊断），再跑 Step 2.2A-1（`SNI-DimCap` 独立消融 + Heart 对照诊断）；本阶段不叠加逆距离衰减，不提前进入 2.2A-2 或 2.2B（MI/CMI/mRMR/IAMB）。
-  * 容差测试拆分为正容差 7 点数学测试、零容差 3 点数学测试与 Step 2.1 基线一致性测试（仅在 `tol_exp = tol_base` 时比对）；空壳票权占比严格记 `NaN` 且逐样本计算后汇总。
-  * 主确认性指标锁定 `Accuracy`，主比较 `SNI-DimCap vs SNI-Multi` 区分 F2-Primary（8 纯数值 × 4 K，$m=32$）与 F3-Primary（Heart × 4 K，$m=4$），跨场景联合结论合并 36 项做 Holm 校正；辅助比较合并校正（$m=96/12$）；多数据集事后检验标注为基于正态近似的 Bonferroni-Dunn 型控制算法比较（辅助低功效分析）。
-* **只读基线核查与 9 数据集 50 折微差带审计（门禁 PASS）**：
-  * 核查 `src/msni/baselines.py::compute_shell_slots_by_index` 确认为严格零容差（`tol_base = 0.0`），锁定 `DEFAULT_SHELL_TOL = 0.0`；
-  * 全部 9 个数据集 × 5×10 折 × $K=30$ 扫描结果：`0 < |diff| <= 1e-12` 全部为 **0**（最小正差 `5.000e-06`），容差对齐零冲突。
-* **当前断点**：`src/msni/dimcap.py` 与 `src/msni/stats.py` 增量代码已就绪，待写入本地后继续完成 `heart_diagnostics.py`、14 项新测试与正式实验。
+- **仓库整理（commit `a6a947a`，已推送至 `origin/main`）**：阶段一脚本、测试与结果已收纳至 `experiments/phase1/`、`tests/phase1/`、`results/phase1/`，`docs/experiment_notes.md` 更名为 `docs/phase1_experiment_notes.md`；`src/sni/` 零改动，`pytest -v` 16/16 全绿。
+- **规范定稿（v1.4 审阅通过）**：
+  - 明确执行顺序：先跑 Step 2.2A-0（基于 Step 2.1 基线的 Heart 细粒度诊断），再跑 Step 2.2A-1（`SNI-DimCap` 独立消融 + Heart 对照诊断）；本阶段不叠加逆距离衰减，不提前进入 2.2A-2 或 2.2B（MI/CMI/mRMR/IAMB）。
+  - 容差测试拆分为正容差 7 点数学测试、零容差 3 点数学测试与 Step 2.1 基线一致性测试（仅在 `tol_exp = tol_base` 时比对）；空壳票权占比严格记 `NaN` 且逐样本计算后汇总。
+  - 主确认性指标锁定 `Accuracy`，主比较 `SNI-DimCap vs SNI-Multi` 区分 F2-Primary（8 纯数值 × 4 K，$m=32$）与 F3-Primary（Heart × 4 K，$m=4$），跨场景联合结论合并 36 项做 Holm 校正；辅助比较合并校正（$m=96/12$）；多数据集事后检验标注为基于正态近似的 Bonferroni-Dunn 型控制算法比较（辅助低功效分析）。
+- **只读基线核查与 9 数据集 50 折微差带审计（门禁 PASS）**：
+  - 核查 `src/msni/baselines.py::compute_shell_slots_by_index` 确认为严格零容差（`tol_base = 0.0`），锁定 `DEFAULT_SHELL_TOL = 0.0`；
+  - 全部 9 个数据集 × 5×10 折 × $K=30$ 扫描结果：`0 < |diff| <= 1e-12` 全部为 **0**（最小正差 `5.000e-06`），容差对齐零冲突。
 
 ---
 
 ### Step 2.2A-0 与 Step 2.2A-1 完整实验归档（2026-12-13）
 
-* **工程与门禁验收**：
-  * 新增 `src/msni/dimcap.py`、`src/msni/heart_diagnostics.py`、`src/msni/stats.py`（增量扩展），以及 `tests/phase2/test_step2_2a_dimcap.py`（12 项确定性单元测试）与 `tests/phase2/test_step2_2a_integration.py`（2 项真实数据集成与基线一致性门禁）；
-  * 全量 `pytest -v` **30/30 通过**；`src/sni/` 与 Step 2.1 既有基线文件保持零改动。
-* **Step 2.2A-0（Heart 细粒度基线诊断）核心发现**：
-  * `SNI-Multi` 与 `1-NN` 预测一致率高达 **99.48% ~ 99.78%**，错误样本 Jaccard 重合率 **97.98% ~ 99.09%**；
-  * 8 个离散特征双槽命中率达 **97.36% ($K=5$) → 99.90% ($K=30$)**（3 个二元特征近 100%），5 个连续特征双槽命中率为 **20.42% → 52.70%**；
-  * `SNI-Multi` 在非空壳样本（`EmptyShell% = 0.00%`）上的逐样本最大票权均值达 **69.57% → 59.95%**，单点票权 **>50%** 的样本比例达 **97.63% → 85.44%**，最高票点包含 `1-NN` 的比例高达 **99.96±0.12%**，但唯一壳本身包含多类有效信息（`SNI-Set` 在相同唯一壳上 $K=20$ 达 **82.22%**）。
-* **Step 2.2A-1（`SNI-DimCap` 独立消融，9 数据集 × 4 $K$ × 5×10 折）三维度结论与裁决**：
-  1. **性能有效性**：主确认性指标 `Accuracy` 在 **F2-Primary（$m=32$）** 与 **F3-Primary（$m=4$）** 下全部 $p_{\text{Holm}} = 1.0000$（Heart 仅 $+0.22\% \sim +0.48\%$，纯数值上未观察到统计显著退化）；次要指标中 `Heart` 的 `Brier`（$-0.0215 \sim -0.0287, p_{\text{Holm}} \le 0.004$）与 `Log-Loss`（$-0.0318 \sim -0.0428, p_{\text{Holm}} \le 0.002$）显著改善，但 `Ionosphere` 的 `Brier` 与 `Log-Loss` 显著退化（$p_{\text{Holm}} \le 0.004$）。
-  2. **机制有效性**：`SNI-DimCap` 按预期将 Heart 总票数由 `24.5~25.8` 降至 `15.2~15.6`，并将单点票权 `>50%` 比例由 `92.7%` 降至 `63.3%`（$K=10$）；但由于跨维平局仍使 `1-NN` 独占 `99.96%` 样本的最高票且中位票权仍超 `53%`，硬预测变动率仅 `1.11% ~ 1.41%`。
-  3. **裁决与下一步**：当前实验未能提供足够证据支持 `SNI-DimCap` 改善分类性能，**客观淘汰 `SNI-DimCap` 作为通用分类改进模块**（不据此严格证伪双槽因果假设，完整保留机制诊断数据），按计划独立进入 **Step 2.2A-2（样本级逆距离衰减独立消融）**。
----
-
-### Step 2.2A-0 与 Step 2.2A-1 完整实验归档（2026-12-13）
-
-* **工程与门禁验收**：
-  * 新增 `src/msni/dimcap.py`、`src/msni/heart_diagnostics.py`、`src/msni/stats.py`（增量扩展），以及 `tests/phase2/test_step2_2a_dimcap.py`（12 项确定性单元测试）与 `tests/phase2/test_step2_2a_integration.py`（2 项真实数据集成与基线一致性门禁）；
-  * 全量 `pytest -v` **30/30 通过**；`src/sni/` 与 Step 2.1 既有基线文件保持零改动。
-* **Step 2.2A-0（Heart 细粒度基线诊断）核心发现**：
-  * `SNI-Multi` 与 `1-NN` 预测一致率高达 **99.48% ~ 99.78%**，错误样本 Jaccard 重合率 **97.98% ~ 99.09%**；
-  * 8 个离散特征双槽命中率达 **97.36% ($K=5$) → 99.90% ($K=30$)**（3 个二元特征近 100%），5 个连续特征双槽命中率为 **20.42% → 52.70%**；
-  * `SNI-Multi` 在非空壳样本（`EmptyShell% = 0.00%`）上的逐样本最大票权均值达 **69.57% → 59.95%**，单点票权 **>50%** 的样本比例达 **97.63% → 85.44%**，最高票点包含 `1-NN` 的比例高达 **99.96±0.12%**，但唯一壳本身包含多类有效信息（`SNI-Set` 在相同唯一壳上 $K=20$ 达 **82.22%**）。
-* **Step 2.2A-1（`SNI-DimCap` 独立消融，9 数据集 × 4 $K$ × 5×10 折）三维度结论与裁决**：
+- **工程与门禁验收**：
+  - 新增 `src/msni/dimcap.py`、`src/msni/heart_diagnostics.py`、`src/msni/stats.py`（增量扩展），以及 `tests/phase2/test_step2_2a_dimcap.py`（12 项确定性单元测试）与 `tests/phase2/test_step2_2a_integration.py`（2 项真实数据集成与基线一致性门禁）；
+  - 全量 `pytest -v` **30/30 通过**；`src/sni/` 与 Step 2.1 既有基线文件保持零改动。
+- **Step 2.2A-0（Heart 细粒度基线诊断）核心发现**：
+  - `SNI-Multi` 与 `1-NN` 预测一致率高达 **99.48% ~ 99.78%**，错误样本 Jaccard 重合率 **97.98% ~ 99.09%**；
+  - 8 个离散特征双槽命中率达 **97.36% ($K=5$) → 99.90% ($K=30$)**（3 个二元特征近 100%），5 个连续特征双槽命中率为 **20.42% → 52.70%**；
+  - `SNI-Multi` 在非空壳样本（`EmptyShell% = 0.00%`）上的逐样本最大票权均值达 **69.57% → 59.95%**，单点票权 **>50%** 的样本比例达 **97.63% → 85.44%**，最高票点包含 `1-NN` 的比例高达 **99.96±0.12%**，但唯一壳本身包含多类有效信息（`SNI-Set` 在相同唯一壳上 $K=20$ 达 **82.22%**）。
+- **Step 2.2A-1（`SNI-DimCap` 独立消融，9 数据集 × 4 $K$ × 5×10 折）三维度结论与裁决**：
   1. **性能有效性**：主确认性指标 `Accuracy` 在 **F2-Primary（$m=32$）** 与 **F3-Primary（$m=4$）** 下全部 $p_{\text{Holm}} = 1.0000$（Heart 仅 $+0.22\% \sim +0.48\%$，纯数值上未观察到统计显著退化）；次要指标中 `Heart` 的 `Brier`（$-0.0215 \sim -0.0287, p_{\text{Holm}} \le 0.004$）与 `Log-Loss`（$-0.0318 \sim -0.0428, p_{\text{Holm}} \le 0.002$）显著改善，但 `Ionosphere` 的 `Brier` 与 `Log-Loss` 显著退化（$p_{\text{Holm}} \le 0.004$）。
   2. **机制有效性**：`SNI-DimCap` 按预期将 Heart 总票数由 `24.5~25.8` 降至 `15.2~15.6`，并将单点票权 `>50%` 比例由 `92.7%` 降至 `63.3%`（$K=10$）；但由于跨维平局仍使 `1-NN` 独占 `99.96%` 样本的最高票且中位票权仍超 `53%`，硬预测变动率仅 `1.11% ~ 1.41%`。
   3. **裁决与下一步**：当前实验未能提供足够证据支持 `SNI-DimCap` 改善分类性能，**客观淘汰 `SNI-DimCap` 作为通用分类改进模块**（不据此严格证伪双槽因果假设，完整保留机制诊断数据），按计划独立进入 **Step 2.2A-2（样本级逆距离衰减独立消融）**。
@@ -115,12 +99,46 @@
 
 ### Step 2.2A-2 样本级逆距离衰减（`*-Dist`）独立消融实验归档（2026-12-13）
 
-* **工程与门禁验收**：
-  * 冻结规范文档：`docs/step2_2a2_spec_v1.3_final.md`（三轮审阅通过，已同步双端留档）；
-  * 新增模块与脚本：`src/msni/distance_decay.py`、`tests/phase2/test_step2_2a2_distance_decay.py`（10 项测试 D1–D10）、`experiments/phase2/run_step2_2a2_distance_decay.py`；
-  * 全量 `pytest -v` **40/40 通过**；`src/sni/` 与 `src/msni/baselines.py` 保持零改动；全量 9 数据集 × 4 $K$ × 5×10 折实验耗时 `59.04s`，7 张结果 CSV 与 `run_meta.json` 已落盘至 `results/phase2/step2_2a2_distance_decay/`，并自动记入 `docs/auto_run_log.md`。
-* **完整实证结论（F2 与 F3 完整报告）**：
+- **工程与门禁验收**：
+  - 冻结规范文档：`docs/step2_2a2_spec_v1.3_final.md`（三轮审阅通过，已同步双端留档）；
+  - 新增模块与脚本：`src/msni/distance_decay.py`、`tests/phase2/test_step2_2a2_distance_decay.py`（10 项测试 D1–D10）、`experiments/phase2/run_step2_2a2_distance_decay.py`；
+  - 全量 `pytest -v` **40/40 通过**；`src/sni/` 与 `src/msni/baselines.py` 保持零改动；全量 9 数据集 × 4 $K$ × 5×10 折实验耗时 `59.04s`，7 张结果 CSV 与 `run_meta.json` 已落盘至 `results/phase2/step2_2a2_distance_decay/`，并自动记入 `docs/auto_run_log.md`。
+- **完整实证结论（F2 与 F3 完整报告）**：
   1. **主确认性指标 `Accuracy`**：在 `F2-Confirmatory-2Var`（$m=64$，纯数值）、`F3-Confirmatory-2Var`（$m=8$，Heart）及跨场景联合 `F2+F3-Combined-2Var`（$m=72$）下均未通过 Holm 校正（`min p_Holm = 0.27`；`Sonar` 上 `SNI-Set-Dist` $K=10$ `+5.53%`, `SNI-Multi-Dist` $K=20$ `+5.63%` 仅名义改善；`Heart` 上 `SNI-Multi-Dist` 仍卡在 `75.48% ~ 75.52%`）。
   2. **概率校准（支持性指标）**：`SNI-Set-Dist` 在 `Wine`、`Breast Cancer`、`Ionosphere`、`Sonar`、`Glass`（$K=30$ `dLogLoss=-0.0799, p_72<0.001`）与 `Vehicle` 上极显著改善 `Brier` 与 `Log-Loss`（$p_{72} \le 0.03$），且不损害 `Pima`/`Heart`；`SNI-Multi-Dist` 则在 `Pima` 与 `Heart` 上显著恶化校准（$p_{72} \le 0.03$）。
   3. **机制诊断**：全部数据集平均壳距离严格收缩（$\bar{d}_{w^{(1)}} \le \bar{d}_{w^{(0)}}$）；`SNI-Multi-Dist` 在连续数据上存在 `0.6% ~ 20.2%` 样本 $\text{ESS}_1 > \text{ESS}_0$ 反向增加，但在 `Heart` 上因 `1-NN` 兼有最高重数与最近距离导致最大票权均值升至 `72.9%`（双重放大“马太效应”）。
-* **客观裁决与下一步**：当前实验未能提供足够证据支持单独引入样本级逆距离衰减改善主分类准确率，不将其固化为通用默认分类基底；完整保留校准与机制发现，正式进入 **Step 2.2B（折内零泄漏特征依赖权重独立消融：MI / CMI / mRMR / IAMB 马尔科夫毯）**。
+- **客观裁决与下一步**：当前实验未能提供足够证据支持单独引入样本级逆距离衰减改善主分类准确率，不将其固化为通用默认分类基底；完整保留校准与机制发现，原计划进入 Step 2.2B（后经师兄讨论优先插队开展独立原型探索 Step 2.2C-Proto）。
+
+---
+
+## Step 2.2C-Proto：链式逐维过滤独立探索原型与归档（2026-12-20 完成）
+
+- **冻结规范与报告**：`docs/step2_2c_proto_spec_v0.4.md`、`docs/step2_2c_proto_report_2026-12-20.md`（云端同步：`12_Step2.2C-Proto链式逐维过滤原型实验结果与归档（2026-12-20）.md`）。
+- **工程与门禁验收**：
+  - 新增 `src/msni/chained_filter.py`、`tests/phase2/test_step2_2c_chained_proto.py`（11 项门禁测试，含标量-向量化 100% 一致性校验）、`experiments/phase2/run_step2_2c_chained_proto.py`；
+  - 全量 `pytest -v` **51/51 通过**；`src/sni/` 与 Step 2.1 冻结模块零改动；9 组 `SHA-256` 派生子种子（`base_seed=2026`）无碰撞校验通过；
+  - 运行环境 `Python 3.12.3 / NumPy 2.5.5`，全量耗时 `465.61s`；6 张 CSV 与 `run_meta.json` 落盘于 `results/phase2/step2_2c_chained_proto/`，已自动记入 `docs/auto_run_log.md`。
+- **核心实证结论（F2 8 纯数值数据集，2,352 项配对比较）**：
+  1. **Chained vs. SizeMatched-kNN（按重复配对 $\Delta_r$）**：全网格仅 **229 / 2,352（9.74%）** 胜出，**2,114 / 2,352（89.88%）** 落败；6 个变体在 `Accuracy`（`-2.22% ~ -3.11%`）、`Macro-F1`（`-2.55% ~ -3.27%`）、`Brier`（`+0.0343 ~ +0.0446`）与 `Log-Loss`（`+0.1346 ~ +0.2225`）上一致劣于等规模 `Top_m(S_0)`；60 维 `sonar` 0/294 全败（均值 `-8.31%`）。
+  2. **结构动力学与顺序敏感性**：`fixed_half` 平均仅执行 `2.29` 维即提前停机（`98.21%`），跨 7 组无序排列平均翻转率 `14.21% ~ 14.65%`；`dim_adaptive` 走完全维但伴随 `38.83%` 向上取整平台步与 `78.66%` 的 `UniMissStep%`，平均翻转率仍达 `9.29% ~ 9.92%`，全部 8 个数据集样本级 `Jaccard_Min = 0.0000`。
+- **Heart 低成本边界观察（单配置：`K=20, k_min=5, nearest_1d, tie_cut, fixed_half, orig`，独立表）**：
+  - `Acc = 80.30±0.74%`，`Agree1NN = 82.04±1.64%`，与等规模 `SizeMatched-kNN`（`80.26±1.13%`）配对差值 `+0.04±1.28%`，落后于 `kNN(K=20)=82.70%` 与 `SNI-Set(K=20)=82.22%`；仅记为适用边界事实，不与 F2 混合统计，不投入额外工程调优。
+- **客观裁决与下一步**：正式归档无监督链式逐维过滤，不将其晋升为确认性主线模块；下一步正式切入 **Step 2.2B（纯数值 F2 核心的折内零泄漏特征依赖独立消融：`MI → CMI → mRMR → IAMB`）**。
+
+---
+
+## Step 2.2B-1A：边缘互信息（MI）稳定性与原生槽位加权 SNI 独立消融（2026-12-21 完成）
+
+- **冻结规范与报告**：`docs/step2_2b1a_mi_spec_v0.3_final.md`、`docs/step2_2b1a_mi_report_2026-12-21.md`（云端同步：`13_Step2.2B-1A规范最终冻结版v0.3（2026-12-21）.md`、`14_Step2.2B-1A实验结果与客观裁决归档（2026-12-21）.md`）。
+- **工程与门禁验收**：
+  - 新增 `src/msni/feature_mi.py`、`tests/phase2/test_step2_2b1a_mi.py`（9 项门禁测试）、`experiments/phase2/run_step2_2b1a_mi.py` 与只读全景审计脚本 `experiments/phase2/summarize_step2_2b1a_mi.py`；
+  - 全量 `pytest -v` **60/60 通过**；`src/sni/` 与 Step 2.1 冻结模块零改动；`Heart (Statlog)` 严格排除不运行；
+  - 运行环境 `Python 3.12.3 / NumPy 2.5.5 / SciPy 1.18.1 / scikit-learn 1.9.1`，总耗时 `241.37s`；10/10 规范产物落盘于 `results/phase2/step2_2b1a_mi/`，已自动记入 `docs/auto_run_log.md`。
+  - 方法学审计：8 数据集 × 50 折 `PermMI` 全部为 `sampled_20_unique`（`U=20.0, Deg=0%, Exh=0%, Cap=0%`），32 项 `perm_attribution_status` 全为 `consistent`；全基准 `EmptyShell% = 0.00%`、`ZeroWeightShellFallback% = 0.00%`、`k_clamped_fold_pct = 0.0%`；`glass`（`min_cls=7, k/n=42.86%`）准确触发 `rare_class_locality_warning=True`（首折 5 种子微扰 `Spear=0.9100`）；`k_MI=5 vs 3` 方向一致率达 `93.8% ~ 100.0%`。
+- **核心实证结论（F2 8 纯数值数据集，4 独立 Holm 族 $m=32/32/32/96$ + `p_holm_all192`）**：
+  1. **主确认指标 `Accuracy` 与 `Macro-F1`**：在 `vs SNI-Multi / PermMI / RandW` 三个核心族（各 $m=32$）上均为 **0 项 Holm 显著（且 0 项 `p_raw < 0.05`）**；辅助 Friedman-Holm 不显著（$p \in [0.134, 0.515]$），`SNI-Multi` 平均秩仍为最优/并列最优。
+  2. **概率校准（`Brier` & `Log-Loss`）呈显著双向结构分化**：
+     - **高维含噪改善（`sonar`, `ionosphere`）**：`sonar K=30` 与 `ionosphere K=30` 的 `Brier` 相对 `Multi / PermMI / RandW` 三族全部 Holm 显著改善（`pH <= 0.046`，`ionosphere K=30 vs PermMI` 过 `pH192=0.0328`）；`Log-Loss` 在 `sonar K=30`（三族全过，`vs PermMI` 过 `pH192=0.0487`）与 `ionosphere K=30`（`vs Multi / PermMI`）亦 Holm 显著改善；`sonar` Accuracy 名义提升 `+2.07% ~ +2.60%`（`vs PermMI` `+1.89% ~ +3.26%, Pct=100%, Z=+4.23 ~ +7.43`）。
+     - **强共线冗余反噬（`vehicle`）**：`vehicle` 虽 MI 排序极稳（`Spear=0.944`），但相对 `SNI-Multi` 在全部 4 个 $K$ 上 `Brier` Holm 显著退化（`pH=0.0002 ~ 0.0111`），`K=10/20` `Log-Loss` 显著退化，且 **`K=10` `Brier` 显著劣于同分布随机置换 `PermMI`**（`+0.0111, pH=0.0434, Pct=0%, Z=+10.55`），Accuracy 亦全面落后于 `PermMI`（`Pct=0%, Z=-3.93 ~ -5.55`），实证边缘 MI 将权重重复叠加至共线冗余团簇的缺陷。
+     - **权重过集中方差惩罚（`pima`）**：`pima`（`MaxW=0.332, ENF/d=0.59`）相对 `SNI-Multi` 出现 Accuracy 下降 `-0.77% ~ -1.76%` 与 `K=30` `Brier` Holm 显著退化（`+0.0214, pH=0.0488`），但相对 `PermMI` 几乎无差（`Z≈0`），清晰归因为 `ESS` 压缩（`6.61 → 5.07`）带来的方差损失。
+- **客观裁决与下一步**：脚本按规则由 `Log-Loss vs PermMI`（`2 Imp / 0 Deg`）触发 `DIRECTIONAL_OR_CALIBRATION_SIGNAL`，但基于 Accuracy 零显著与校准双向分化，**不将边缘 MI 线性加权作为通用默认模块**，客观归档为边缘特征依赖基线参照；下一步结合 GPT 联合复盘推进 **Step 2.2B-1B（CMI 条件互信息）** 与 **Step 2.2B-2（mRMR 去冗余）**。

@@ -744,3 +744,63 @@
 | heart | heart_mixed | 30 | SNI-Set-Dist | 80.30 | 79.70 | -0.59 | 0.6531 | 1.0000 | 1.0000 |
 
 ---
+## [2026-12-20 15:52:56] Step 2.2C-Proto (v0.4): Chained Sequential Attribute Filtering Prototype (8 F2 + Heart Boundary)
+- **脚本**：`experiments/phase2/run_step2_2c_chained_proto.py` | **Git**：`fd90b06-dirty`
+- **配置**：`core_datasets=8`, `configs=6`, `k_kmin_pairs=7`, `orders=7`, `repeats=10`, `numpy_version=2.5.5`, `heart_boundary=single_config(K=20,k_min=5,n1d,tie_cut,fixed_half,orig)`
+- **备注**：Step 2.2C-Proto v0.4 Chained Sequential Attribute Filtering
+
+### K=20, k_min=5 快照 (Chained Acc & 配对 SizeMatched 差值; 21对 Jaccard/Flip)
+| Dataset | kNN20 | SNI-Set20 | n1d_half(dSM) | n1d_adap(dSM) | half J/F | adap J/F |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | 95.80 | 94.33 | 92.53 (-3.60) | 95.73 (-0.40) | 0.427 / 3.3% | 0.636 / 1.9% |
+| wine | 97.36 | 97.30 | 94.83 (-1.29) | 94.89 (-1.24) | 0.261 / 5.2% | 0.481 / 2.4% |
+| breast_cancer | 96.01 | 96.17 | 95.66 (-1.12) | 96.47 (-0.32) | 0.173 / 3.9% | 0.315 / 2.1% |
+| ionosphere | 79.43 | 81.65 | 82.11 (-2.74) | 80.43 (-4.42) | 0.268 / 9.2% | 0.452 / 4.1% |
+| sonar | 70.14 | 70.05 | 67.02 (-13.85) | 71.11 (-9.76) | 0.182 / 27.6% | 0.273 / 20.5% |
+| glass | 62.43 | 69.58 | 67.24 (+1.03) | 62.85 (-3.36) | 0.390 / 23.8% | 0.606 / 12.7% |
+| vehicle | 67.52 | 68.90 | 66.48 (-3.63) | 68.39 (-1.71) | 0.269 / 28.4% | 0.457 / 18.2% |
+| pima | 76.26 | 75.69 | 73.07 (-1.82) | 73.10 (-1.80) | 0.213 / 18.9% | 0.546 / 10.7% |
+
+---
+## [2026-12-21 17:20:06] Step 2.2B-1A (v0.3 Final): Marginal MI Feature Weighting Independent Ablation (F2 8 datasets)
+- **脚本**：`experiments/phase2/run_step2_2b1a_mi.py` | **Git**：`fd90b06-dirty`
+- **配置**：`datasets=8`, `K=[5, 10, 20, 30]`, `repeats=10`, `k_mi_primary=3`, `k_mi_sensitivity=5`, `M_draws=20`, `numpy_version=2.5.5`, `sklearn_version=1.9.1`
+- **备注**：Step 2.2B-1A (v0.3 Final): Marginal MI Stability & Native Slot-Weighted SNI (F2 8 datasets x 4 K x 5x10 folds)
+
+### Accuracy 主确认指标：SNI-Multi-MI vs SNI-Multi / PermMI / RandW (独立族 Holm 校正)
+| Dataset | K | MI(%) | vs Multi | vs PermMI | vs RandW |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | 5 | 93.67 | -0.47 (pH=1.0000) | -0.17 (pH=1.0000, consistent) | -0.10 (pH=1.0000) |
+| iris | 10 | 94.33 | -0.40 (pH=1.0000) | +0.34 (pH=1.0000, consistent) | +0.35 (pH=1.0000) |
+| iris | 20 | 94.07 | -0.47 (pH=1.0000) | +0.47 (pH=1.0000, consistent) | +0.55 (pH=1.0000) |
+| iris | 30 | 93.00 | -1.27 (pH=1.0000) | +0.02 (pH=1.0000, consistent) | +0.32 (pH=1.0000) |
+| wine | 5 | 97.08 | -0.17 (pH=1.0000) | +0.45 (pH=1.0000, consistent) | +0.56 (pH=1.0000) |
+| wine | 10 | 96.63 | -0.05 (pH=1.0000) | +0.34 (pH=1.0000, consistent) | +0.44 (pH=1.0000) |
+| wine | 20 | 97.30 | +0.28 (pH=1.0000) | +0.75 (pH=1.0000, consistent) | +0.74 (pH=1.0000) |
+| wine | 30 | 96.91 | +0.06 (pH=1.0000) | +0.84 (pH=1.0000, consistent) | +0.86 (pH=1.0000) |
+| breast_cancer | 5 | 96.71 | -0.16 (pH=1.0000) | -0.14 (pH=1.0000, consistent) | -0.16 (pH=1.0000) |
+| breast_cancer | 10 | 97.19 | -0.14 (pH=1.0000) | -0.09 (pH=1.0000, consistent) | -0.10 (pH=1.0000) |
+| breast_cancer | 20 | 97.05 | -0.03 (pH=1.0000) | +0.13 (pH=1.0000, consistent) | +0.09 (pH=1.0000) |
+| breast_cancer | 30 | 96.73 | +0.00 (pH=1.0000) | +0.13 (pH=1.0000, consistent) | -0.02 (pH=1.0000) |
+| ionosphere | 5 | 89.29 | +0.20 (pH=1.0000) | +0.11 (pH=1.0000, consistent) | +0.13 (pH=1.0000) |
+| ionosphere | 10 | 89.40 | +0.14 (pH=1.0000) | +0.09 (pH=1.0000, consistent) | +0.09 (pH=1.0000) |
+| ionosphere | 20 | 89.32 | +0.29 (pH=1.0000) | +0.16 (pH=1.0000, consistent) | +0.30 (pH=1.0000) |
+| ionosphere | 30 | 89.57 | +0.17 (pH=1.0000) | +0.17 (pH=1.0000, consistent) | +0.32 (pH=1.0000) |
+| sonar | 5 | 83.37 | +0.25 (pH=1.0000) | +0.21 (pH=1.0000, consistent) | +0.20 (pH=1.0000) |
+| sonar | 10 | 79.62 | +2.07 (pH=1.0000) | +1.89 (pH=1.0000, consistent) | +1.88 (pH=1.0000) |
+| sonar | 20 | 77.07 | +2.60 (pH=1.0000) | +2.18 (pH=1.0000, consistent) | +2.19 (pH=1.0000) |
+| sonar | 30 | 77.69 | +2.55 (pH=1.0000) | +3.26 (pH=1.0000, consistent) | +2.66 (pH=1.0000) |
+| glass | 5 | 71.07 | +0.14 (pH=1.0000) | +0.34 (pH=1.0000, consistent) | +0.63 (pH=1.0000) |
+| glass | 10 | 72.43 | +0.19 (pH=1.0000) | +0.64 (pH=1.0000, consistent) | +0.88 (pH=1.0000) |
+| glass | 20 | 74.86 | +0.06 (pH=1.0000) | +0.91 (pH=1.0000, consistent) | +1.03 (pH=1.0000) |
+| glass | 30 | 74.95 | -0.41 (pH=1.0000) | +0.71 (pH=1.0000, consistent) | +1.45 (pH=1.0000) |
+| vehicle | 5 | 70.35 | -0.61 (pH=1.0000) | -0.56 (pH=1.0000, consistent) | -0.51 (pH=1.0000) |
+| vehicle | 10 | 69.54 | -1.12 (pH=1.0000) | -0.78 (pH=1.0000, consistent) | -0.79 (pH=1.0000) |
+| vehicle | 20 | 69.27 | -1.08 (pH=1.0000) | -0.72 (pH=1.0000, consistent) | -0.75 (pH=1.0000) |
+| vehicle | 30 | 68.63 | -1.01 (pH=1.0000) | -1.11 (pH=1.0000, consistent) | -1.06 (pH=1.0000) |
+| pima | 5 | 71.91 | -0.77 (pH=1.0000) | +0.07 (pH=1.0000, consistent) | -0.26 (pH=1.0000) |
+| pima | 10 | 72.67 | -1.08 (pH=1.0000) | +0.07 (pH=1.0000, consistent) | -0.41 (pH=1.0000) |
+| pima | 20 | 72.94 | -1.38 (pH=1.0000) | +0.07 (pH=1.0000, consistent) | -0.66 (pH=1.0000) |
+| pima | 30 | 73.09 | -1.76 (pH=1.0000) | +0.00 (pH=1.0000, consistent) | -0.75 (pH=1.0000) |
+
+---
