@@ -846,3 +846,45 @@
 | pima | 30 | -0.73 (p128=1.0000) | -0.68 (p128=1.0000) | -4.22 (p128=0.8554) | -2.71 (p128=1.0000) |
 
 ---
+## [2026-12-26 00:42:56] Step 2.2B-1B (v0.7 Frozen) CMI Estimator Reliability Pilot
+- **脚本**：`experiments/phase2/run_step2_2b1b_cmi_pilot.py` | **Git**：`8f1ea6e-dirty`
+- **配置**：`synth_reps=30`, `real_repeats=full_10(50folds)`, `k_cmi_grid=[3, 5, 7]`, `e2_bins=[3, 4]`, `elapsed_s=191.97`
+
+### S2-XOR Oracle One-Sided Exact Paired Sign Test (Holm m=5)
+| Config | Pos/Reps | Median(d)[desc] | p_raw | p_holm | Sig(0.05) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| E1(p=3)|Oracle | 30/30 (eff=30) | +0.3399 | 9.313e-10 | 4.657e-09 | YES |
+| E1(p=5)|Oracle | 30/30 (eff=30) | +0.3425 | 9.313e-10 | 4.657e-09 | YES |
+| E1(p=7)|Oracle | 30/30 (eff=30) | +0.3385 | 9.313e-10 | 4.657e-09 | YES |
+| E2(p=3)|Oracle | 30/30 (eff=30) | +0.2322 | 9.313e-10 | 4.657e-09 | YES |
+| E2(p=4)|Oracle | 30/30 (eff=30) | +0.3338 | 9.313e-10 | 4.657e-09 | YES |
+
+### Real Pilot (E1 k=5) Stability, MI Shift & Sentinel Upper-Half Gate
+| Dataset | Scheme | Spear50 | k3v5 | vsMI | SentUH% | PoolSelR | SentRaw |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | Z0-MI | 0.899 | 0.964 | 1.000 | 0.0% | 0.400 | -0.0041 |
+| iris | Z1-MinPair | 0.870 | 0.957 | 0.867 | 1.0% | 0.396 | -0.0228 |
+| iris | Z1-TopCorr | 0.781 | 0.914 | 0.840 | 11.0% | 0.398 | -0.0026 |
+| iris | Z2-TopCorr | 0.949 | 0.862 | 0.726 | 3.0% | 0.400 | -0.0041 |
+| iris | Z3-TopCorr | 0.986 | 0.983 | 0.705 | 1.0% | 0.400 | -0.0053 |
+| iris | ZFull | 0.986 | 0.983 | 0.705 | 3.0% | 0.400 | -0.0033 |
+| breast_cancer | Z0-MI | 0.987 | 0.991 | 1.000 | 0.0% | 0.484 | +0.0003 |
+| breast_cancer | Z1-MinPair | 0.747 | 0.819 | 0.381 | 0.0% | 0.388 | -0.0249 |
+| breast_cancer | Z1-TopCorr | 0.843 | 0.911 | -0.269 | 12.0% | 0.484 | -0.0006 |
+| breast_cancer | Z2-TopCorr | 0.842 | 0.919 | -0.408 | 7.0% | 0.484 | -0.0018 |
+| breast_cancer | Z3-TopCorr | 0.837 | 0.928 | -0.526 | 15.0% | 0.484 | -0.0015 |
+| breast_cancer | ZFull | 0.568 | 0.685 | -0.062 | 37.0% | 0.482 | -0.0007 |
+| vehicle | Z0-MI | 0.958 | 0.969 | 1.000 | 0.0% | 0.474 | +0.0026 |
+| vehicle | Z1-MinPair | 0.949 | 0.910 | 0.127 | 0.0% | 0.474 | -0.0282 |
+| vehicle | Z1-TopCorr | 0.953 | 0.967 | -0.134 | 0.0% | 0.474 | -0.0006 |
+| vehicle | Z2-TopCorr | 0.962 | 0.971 | -0.374 | 0.0% | 0.474 | -0.0050 |
+| vehicle | Z3-TopCorr | 0.955 | 0.950 | -0.354 | 0.0% | 0.474 | -0.0063 |
+| vehicle | ZFull | 0.916 | 0.913 | -0.541 | 14.0% | 0.474 | -0.0047 |
+| sonar | Z0-MI | 0.650 | 0.708 | 1.000 | 19.0% | 0.492 | -0.0002 |
+| sonar | Z1-MinPair | 0.556 | 0.664 | 0.394 | 0.0% | 0.134 | -0.0512 |
+| sonar | Z1-TopCorr | 0.534 | 0.809 | 0.051 | 19.0% | 0.492 | -0.0011 |
+| sonar | Z2-TopCorr | 0.519 | 0.718 | -0.068 | 39.0% | 0.492 | -0.0020 |
+| sonar | Z3-TopCorr | 0.363 | 0.616 | -0.068 | 26.0% | 0.492 | -0.0049 |
+| sonar | ZFull | 0.480 | 0.591 | 0.052 | 28.0% | 0.492 | -0.0020 |
+
+---

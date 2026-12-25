@@ -142,3 +142,20 @@
      - **强共线冗余反噬（`vehicle`）**：`vehicle` 虽 MI 排序极稳（`Spear=0.944`），但相对 `SNI-Multi` 在全部 4 个 $K$ 上 `Brier` Holm 显著退化（`pH=0.0002 ~ 0.0111`），`K=10/20` `Log-Loss` 显著退化，且 **`K=10` `Brier` 显著劣于同分布随机置换 `PermMI`**（`+0.0111, pH=0.0434, Pct=0%, Z=+10.55`），Accuracy 亦全面落后于 `PermMI`（`Pct=0%, Z=-3.93 ~ -5.55`），实证边缘 MI 将权重重复叠加至共线冗余团簇的缺陷。
      - **权重过集中方差惩罚（`pima`）**：`pima`（`MaxW=0.332, ENF/d=0.59`）相对 `SNI-Multi` 出现 Accuracy 下降 `-0.77% ~ -1.76%` 与 `K=30` `Brier` Holm 显著退化（`+0.0214, pH=0.0488`），但相对 `PermMI` 几乎无差（`Z≈0`），清晰归因为 `ESS` 压缩（`6.61 → 5.07`）带来的方差损失。
 - **客观裁决与下一步**：脚本按规则由 `Log-Loss vs PermMI`（`2 Imp / 0 Deg`）触发 `DIRECTIONAL_OR_CALIBRATION_SIGNAL`，但基于 Accuracy 零显著与校准双向分化，**不将边缘 MI 线性加权作为通用默认模块**，客观归档为边缘特征依赖基线参照；下一步结合 GPT 联合复盘推进 **Step 2.2B-1B（CMI 条件互信息）** 与 **Step 2.2B-2（mRMR 去冗余）**。
+---
+
+## Step 2.2B-1B：CMI 估计器可行性与可靠性预实验归档（2026-12-26 完成）
+
+* **冻结规范与报告**：`docs/step2_2b1b_cmi_pilot_spec_v0.7.md`、`docs/step2_2b1b_cmi_v0.7_implementation_notes.md`、`docs/step2_2b1b_cmi_pilot_report_2026-12-26.md`（云端同步：`18_Step2.2B-1B_CMI可行性预实验结果与客观裁决归档（2026-12-26）.md`）。
+* **工程与门禁验收**：
+  * 新增模块与脚本：`src/msni/feature_cmi.py`、`tests/phase2/test_step2_2b1b_cmi_pilot.py`、`experiments/phase2/run_step2_2b1b_cmi_pilot.py`、`experiments/phase2/summarize_step2_2b1b_cmi_pilot.py`；
+  * 全量 `pytest -v` **78/78 passed, 0 warnings**（含 8/8 新增 CMI 门禁）；`src/sni/` 与 Step 2.1 冻结模块零改动；严守红线未接入 SNI 分类公式、未宣称发现马尔科夫毯；
+  * 环境 `Python 3.12.3 / NumPy 2.5.5 / SciPy 1.18.1 / sklearn 1.9.1`，4 进程总耗时 `191.97s`，9/9 产物落盘于 `results/phase2/step2_2b1b_cmi_pilot/` 并已写入 `docs/auto_run_log.md`；全部 4 个真实数据集 E1 有效样本覆盖率 `100.0%`。
+* **核心实证结论**：
+  1. **合成真值（30 次独立重复，单侧精确配对符号检验 $H_1: P(D>0\mid D\neq 0)>0.5$ + Holm）**：S2-XOR Oracle（`m=5`）5/5 显著（全部 30/30 正向，$p_{\text{Holm}}=4.66\times 10^{-9}$，E1 `median_d=+0.34`）、S2-Linear（`m=9`）9/9 显著、S1 冗余坍缩（`m=7×8`）56/56 显著；证明估计器 E1 在低条件维下检出冗余、线性互补与非线性异或协同的能力可靠。
+  2. **高维有限样本极限**：`ZFull`（$I(X_j;Y\mid X_{-j})$）在 S1 $d=60$ 信号近乎湮没（`+0.016/+0.017`），在 `breast_cancer`（$|Z|=29$）已全面失稳（`Spear=0.568, k3v5=0.685, EvtUH%=37.0%`）；在 `sonar`（$d=60, n_{\text{tr}}\approx 166$）上所有 CMI 方案稳定性均劣于 `Z0-MI`（`0.363~0.556` vs `0.650`），`Z2-TopCorr` 哨兵误入达 `39.0%`。
+  3. **负参照淘汰**：`Z1-MinPair` 存在严重向下选择偏差（`breast_cancer` 59.7%、`sonar` 86.3% 归零，触发 90%/100% 跨界零并列，`SelRatio` 压至 `0.388/0.134`），属偏差伪通过；E2 粗分箱在 `iris` 跳箱 `40.7%~50.0%`（双分母差 2 倍），在 `BC/vehicle/sonar` 与 E1 排序 `Spearman` 仅 `0.415~0.581`。
+  4. **深层机理——静态并行 CMI 的“对称互消效应”**：`Z2-TopCorr` 虽形式通过 `iris/BC/vehicle` 全部 4 项门禁，但静态并行计算 $I(A;Y\mid B)$ 与 $I(B;Y\mid A)$ 会使强共线主信号簇（如 `breast_cancer` 的 `worst radius/area/perimeter`、`vehicle` 的 `PR.AXIS_RECTANGULARITY/ELONGATEDNESS`）集体对称抵消、跌至垫底。
+* **客观裁决与下一步**：
+  * **正式收官归档 Step 2.2B-1B**：确认 E1（$k=5, |Z|\le 2$）在充足样本中低维下可靠，但不将静态并行 CMI 扩至全 8 数据集或直接转为 SNI 特征权重；
+  * 研究线 B 下一步转向 **Step 2.2B-2（基于 E1 低维受控条件集的序贯马尔科夫毯发现 / IAMB 预研）**；同时研究线 A 并行启动已冻结的 **Step 2.4（原始 SNI 单侧壳缺失只读诊断）**。
