@@ -922,3 +922,22 @@
 | pima | 7.60% | 71.1% | 4.63 | 98.7% | 93.3% | 73.4% | 73.1% | 1.60 |
 
 ---
+## [2026-12-27 01:05:29] Shell-Selection Full-9 Verification (JointSNI vs LCC-Shell vs Frozen Baselines)
+- **脚本**：`experiments/phase2/run_shell_selection_full9.py` | **Git**：`3eb32d2-dirty`
+- **配置**：`datasets=F2(8)+F3(Heart)`, `K=[5, 10, 20, 30]`, `elapsed_s=66.34`
+- **备注**：Full-9 shell-selection verification: JointSNI vs LCC-Shell
+
+### All 9 Frozen Datasets Accuracy(%) Snapshot at K=20 (5x10 Folds)
+| Dataset | kNN | DW-kNN | SNI-Multi | Joint0.35 | LCC-W(0.01) | LCC-W(0.05) | LCC-Set(0.05) | SM-kNN(LCC) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | 95.80 | 95.73 | 94.53 | 94.60 | 96.53 | 95.20 | 94.40 | 95.67 |
+| wine | 97.36 | 97.30 | 97.01 | 97.46 | 97.63 | 97.63 | 97.19 | 97.24 |
+| breast_cancer | 96.01 | 96.45 | 97.08 | 97.15 | 96.87 | 96.91 | 96.22 | 96.70 |
+| ionosphere | 79.44 | 82.42 | 89.03 | 89.26 | 89.18 | 89.12 | 85.56 | 85.13 |
+| sonar | 70.15 | 72.89 | 74.48 | 84.72 | 89.27 | 89.33 | 83.27 | 76.79 |
+| glass | 62.42 | 65.78 | 74.80 | 71.67 | 69.99 | 71.07 | 67.74 | 68.13 |
+| vehicle | 67.52 | 68.49 | 70.34 | 71.04 | 76.31 | 75.38 | 74.86 | 70.39 |
+| pima | 76.26 | 76.24 | 74.32 | 73.04 | 71.46 | 70.79 | 73.37 | 74.23 |
+| heart | 82.70 | 82.22 | 75.81 | 75.59 | 76.81 | 77.04 | 81.22 | 80.00 |
+
+---

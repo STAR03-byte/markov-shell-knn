@@ -177,3 +177,23 @@
 * **客观裁决与下一步**：
   * **明确落入「情形 C」**：未见额外相对劣势关联且外围候选远距低纯度，**正式纯诊断收官归档并关闭单侧外围补壳支线**；
   * 至此 **研究线 A（Step 2.3 + Step 2.4）全面收官**；下一步集中推进 **研究线 B · Step 2.2B-2（序贯马尔科夫毯 / IAMB）** 与 **Step 2.5 / 阶段三（概率校准平滑 + 代价敏感决策推理层）**。
+
+---
+
+## 核心选点突破：样本级壳选点验证（JointSNI vs LCC-Shell，2026-12-27 全量 9 数据集完成）
+
+* **研究定位与扣题说明**：严格遵循导师“不做动态过程、不建状态转移矩阵，以马尔科夫‘只跟直亲节点相关’局部屏蔽思想指导选壳”的约束，将原始 SNI 高维失效的 1D 轴向屏蔽升级为多维样本空间局部凸包络屏蔽（云端已归档 `21_`、`22_`、`23_`）。
+* **工程与门禁验收**：
+  * 新增模块与脚本：`src/msni/shell_selection_pilot.py`、`tests/phase2/test_shell_selection_pilot.py`（6/6 通过，严格断言 `JointSNI(lam=0.0)` 与冻结 `SNI-Multi` 逐点一致，以及 `LCC-Shell` 2D 抛物面提升精确零外点屏蔽与坐标缩放不变性）、`experiments/phase2/run_shell_selection_pilot.py`、`experiments/phase2/run_shell_selection_full9.py`、`experiments/phase2/summarize_shell_selection_full9.py`；
+  * `src/sni/` 与 Step 2.1 冻结模块绝对零改动；全量 9 数据集 × 50 折 × 4 K 耗时 `66.34s`，5/5 产物落盘于 `results/phase2/shell_selection_full9/` 并已自动记入 `docs/auto_run_log.md`。
+* **核心实证突破（F2 8 纯数值数据集，Holm-Bonferroni m=32）**：
+  1. **`LCC-W_g0.01` 首次同时打穿主指标 Accuracy、Brier 与反混杂对照**：
+     * vs 原始冻结 `SNI-Multi`：Accuracy 均值 `+1.49%`，**Holm(32) 4 项显著改善 / 0 项退化**（`sonar K=20/30: +14.80% / +14.51%`, `vehicle K=20/30: +5.97% / +7.24%`）；Brier **5 项显著改善 / 0 项退化**；
+     * vs 等规模欧氏反混杂对照 `SM-kNN-LCC`：Accuracy 均值 `+2.50%`，**Holm(32) 5 项显著改善 / 0 项退化**；Brier **7 项显著改善 / 0 项退化**；且在 8/8 数据集上 `LCC-Shell` 平均壳距离大于 `SM-kNN-LCC` 却大幅反超，铁证优势来自多方位凸包络直亲选点而非缩 K 混杂；
+     * vs `DW-kNN`：Accuracy **7/0** 显著；vs `kNN`：Accuracy **8/1** 显著（唯一退化为 `pima K=20`）。
+  2. **跨数据集 Friedman 检验首次显著过检**：`K=20/30` 下 Accuracy Friedman `p = 0.0226 / 0.0079`（`LCC-W_g0.01` 均位列 **第 1 平均秩 2.88 / 2.38**）；Brier `p = 0.0147 / 0.0030`（`LCC-W_g0.05` 均位列 **第 1 平均秩 2.75 / 2.75**）。
+  3. **壳结构自适应压缩与大 K 鲁棒性**：`K=20` 时将中高维壳规模从 `10.9 ~ 19.9` 精准压缩至 `3.86 ~ 7.11` 个直亲顶点（`Jaccard vs Orig = 0.28 ~ 0.36`），6/8 数据集随 K 增大单调或稳定提升。
+  4. **对比候选 B（`JointSNI`）与独立 F3 `Heart`**：`JointSNI(0.35)` 在 Accuracy 上 vs `SNI-Multi` 为 `0/0` Holm 显著，保留为轴向对照基线；`Heart` 上 `LCC-Set` 在全 4 个 K 将 `SNI-Multi` 拉升 `+3.4% ~ +5.6%`（`78.9% ~ 81.4%`）且全 K 胜过 `SM-kNN-LCC`。
+* **诚实边界与下一步收口**：
+  * 现存两处清晰边界：① 紧致小壳未平滑导致 `Log-Loss` 在多类/高噪集上偏高；② `pima`（高重叠）与 `heart`（离散主导）上裸权重 `w_j` 偏集中于 1-NN（`LCC-Set` 优于 `LCC-W`），`glass` 含 15.5% 精确零值特征原轴向匹配占优。
+  * 下一步：验证「亚线性阻尼 $w_j^\beta$ + 贝叶斯先验概率平滑 $\alpha$」完成主算法正式定型，随即进入 **Step 2.5 / 阶段三（代价敏感 KNN 分类与推理）**。
