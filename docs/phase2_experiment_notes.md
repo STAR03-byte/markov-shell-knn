@@ -159,3 +159,21 @@
 * **客观裁决与下一步**：
   * **正式收官归档 Step 2.2B-1B**：确认 E1（$k=5, |Z|\le 2$）在充足样本中低维下可靠，但不将静态并行 CMI 扩至全 8 数据集或直接转为 SNI 特征权重；
   * 研究线 B 下一步转向 **Step 2.2B-2（基于 E1 低维受控条件集的序贯马尔科夫毯发现 / IAMB 预研）**；同时研究线 A 并行启动已冻结的 **Step 2.4（原始 SNI 单侧壳缺失只读诊断）**。
+
+---
+
+## Step 2.4：原始 SNI 单侧壳缺失独立只读诊断归档（2026-12-27 完成）
+
+* **冻结规范与报告**：`docs/step2_4_missing_side_diag_spec_v0.6.md`、`docs/step2_4_v0.6_implementation_notes.md`、`docs/step2_4_missing_side_diag_report_2026-12-27.md`（云端同步：`20_Step2.4_原始SNI单侧壳缺失只读诊断结果与客观裁决归档（2026-12-27）.md`）。
+* **工程与门禁验收**：
+  * 新增模块与脚本：`src/msni/missing_side_diag.py`、`tests/phase2/test_step2_4_missing_side_diag.py`、`experiments/phase2/run_step2_4_missing_side_diag.py`、`experiments/phase2/summarize_step2_4_missing_side_diag.py`；
+  * 全量 `pytest -v` **85/85 passed, 0 warnings**（含 7/7 新增 Step 2.4 门禁）；`src/sni/` 与 Step 2.1 冻结模块零改动；严守纯只读红线，零 GG/RNG、零补壳算法；
+  * 环境 `Python 3.12.3 / NumPy 2.5.5 / SciPy 1.18.1 / sklearn 1.9.1`，4 进程总耗时 `31.72s`，10/10 产物落盘于 `results/phase2/step2_4_missing_side_diag/` 并已写入 `docs/auto_run_log.md`；`TwoSidedMissDim%` 全程 `0.000000%`，$K=5$ 零分母率 `0.0%`。
+* **核心实证结论**：
+  1. **分布与结构分离**：$K=5$ 时 F2 `MissSide%` 为 `5.88% ~ 16.88%`，高维跨特征 `Gini` 极低（`sonar/wine 0.06`, `breast_cancer 0.09`），$K \to 20$ 骤降至 `0.83% ~ 6.44%`；边界堆积率 `r(bnd)` 与单侧缺失强负相关（`glass -0.92`, `iris -0.80`, `ionosphere -0.73`）；单侧缺失与小唯一壳完全正交（`sonar` 缺失 `15.42%` 但 `|S_uniq|=5.00, SmallShell%=0%`）。
+  2. **观察性相对差值 DiD 检验（非因果，Nadeau & Bengio + Holm `m=32 / m=64`）**：全 F2 384 项主检验中额外 SNI 劣势 `p_raw < 0.05` 为 **0/384**，`Holm(32)` 与 `Holm(64)` 显著额外劣势均为 **0**；20 项 `Holm(32)` 显著单元格均位于 `ionosphere HasMiss_vs_NoMiss` 且方向相反（SNI 优势扩大）；独立 F3 `Heart`（`Holm m=4`）**0** 项显著。
+  3. **混杂控制（偏 Spearman，$K=5$）**：控制 `dbar_K` 与 `(dbar_K, |S_uniq|)` 后，SNI-Multi 原始损失相关大幅衰减，相对损失 `(SNI-Multi - DW-kNN)` 在绝大多数数据集接近零或为负。
+  4. **只读反事实探针（主推断：查询样本级聚类聚合，严格落实 $O_\tau=\varnothing$ 记 `NaN`）**：虽然 $K=5$ 下 `LocalOnlyMiss% = 91.8%~100%` 且 $O_{1.5}$ 可用率 `67.1%~96.1%`，但 **0/8** 个 F2 数据集的外围多数票匹配率达到占据侧水平（`sonar 80.9% vs 57.7%`, `glass 68.8% vs 51.8%`, `vehicle 73.1% vs 57.8%`, `wine 96.0% vs 79.4%`）；$K=20$ 与 F3 `Heart` 同样外围远距低纯度。
+* **客观裁决与下一步**：
+  * **明确落入「情形 C」**：未见额外相对劣势关联且外围候选远距低纯度，**正式纯诊断收官归档并关闭单侧外围补壳支线**；
+  * 至此 **研究线 A（Step 2.3 + Step 2.4）全面收官**；下一步集中推进 **研究线 B · Step 2.2B-2（序贯马尔科夫毯 / IAMB）** 与 **Step 2.5 / 阶段三（概率校准平滑 + 代价敏感决策推理层）**。

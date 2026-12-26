@@ -888,3 +888,37 @@
 | sonar | ZFull | 0.480 | 0.591 | 0.052 | 28.0% | 0.492 | -0.0020 |
 
 ---
+## [2026-12-26 23:06:32] Step 2.4 (v0.6 Frozen) Read-Only One-Sided Shell Missingness Diagnostics
+- **脚本**：`experiments/phase2/run_step2_4_missing_side_diag.py` | **Git**：`7e131e5-dirty`
+- **配置**：`track=Track B (tol=0.0)`, `k_values=[5, 10, 20, 30]`, `repeats=full_10(50folds)`, `elapsed_s=31.48`
+
+### F2 (K=5) Missingness Distribution & Query-Clustered Counterfactual Probe Snapshot
+| Dataset | MissSide% | AnyMiss% | |S_uniq| | LocalOnly% | O1.5_Avail% | PresMaj% | O1.5_Maj% | r_dK_med |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | 5.88% | 39.1% | 2.98 | 91.8% | 67.1% | 95.3% | 85.8% | 1.53 |
+| wine | 11.85% | 95.7% | 4.97 | 95.0% | 90.7% | 96.0% | 79.4% | 1.60 |
+| breast_cancer | 12.01% | 99.3% | 5.00 | 98.7% | 96.1% | 96.8% | 90.3% | 2.10 |
+| ionosphere | 16.88% | 97.5% | 4.82 | 100.0% | 84.1% | 84.5% | 82.6% | 2.22 |
+| sonar | 15.42% | 100.0% | 5.00 | 96.5% | 93.4% | 80.9% | 57.7% | 1.54 |
+| glass | 10.50% | 83.3% | 4.50 | 96.7% | 69.2% | 68.8% | 51.8% | 2.35 |
+| vehicle | 6.12% | 84.0% | 4.89 | 98.8% | 92.4% | 73.1% | 57.8% | 1.37 |
+| pima | 7.60% | 71.1% | 4.63 | 98.7% | 93.3% | 73.4% | 73.1% | 1.60 |
+
+---
+## [2026-12-26 23:08:25] Step 2.4 (v0.6 Frozen) Read-Only One-Sided Shell Missingness Diagnostics
+- **脚本**：`experiments/phase2/run_step2_4_missing_side_diag.py` | **Git**：`7e131e5-dirty`
+- **配置**：`track=Track B (tol=0.0)`, `k_values=[5, 10, 20, 30]`, `repeats=full_10(50folds)`, `elapsed_s=31.72`
+
+### F2 (K=5) Missingness Distribution & Query-Clustered Counterfactual Probe Snapshot
+| Dataset | MissSide% | AnyMiss% | |S_uniq| | LocalOnly% | O1.5_Avail% | PresMaj% | O1.5_Maj% | r_dK_med |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | 5.88% | 39.1% | 2.98 | 91.8% | 67.1% | 95.3% | 85.8% | 1.53 |
+| wine | 11.85% | 95.7% | 4.97 | 95.0% | 90.7% | 96.0% | 79.4% | 1.60 |
+| breast_cancer | 12.01% | 99.3% | 5.00 | 98.7% | 96.1% | 96.8% | 90.3% | 2.10 |
+| ionosphere | 16.88% | 97.5% | 4.82 | 100.0% | 84.1% | 84.5% | 82.6% | 2.22 |
+| sonar | 15.42% | 100.0% | 5.00 | 96.5% | 93.4% | 80.9% | 57.7% | 1.54 |
+| glass | 10.50% | 83.3% | 4.50 | 96.7% | 69.2% | 68.8% | 51.8% | 2.35 |
+| vehicle | 6.12% | 84.0% | 4.89 | 98.8% | 92.4% | 73.1% | 57.8% | 1.37 |
+| pima | 7.60% | 71.1% | 4.63 | 98.7% | 93.3% | 73.4% | 73.1% | 1.60 |
+
+---
