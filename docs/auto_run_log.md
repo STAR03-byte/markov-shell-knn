@@ -941,3 +941,157 @@
 | heart | 82.70 | 82.22 | 75.81 | 75.59 | 76.81 | 77.04 | 81.22 | 80.00 |
 
 ---
+## [2026-12-27 15:39:26] Stage 1 LCC-Shell Formalization Verification (Parity, Convergence, Global Scaling & Runtime)
+- **脚本**：`experiments/phase2/verify_lcc_shell_formal.py` | **Git**：`d840d4b-dirty`
+- **配置**：`datasets=All-9`, `K=[5, 10, 20, 30]`, `gamma=0.01`, `tie_ridge=0.0001`, `tau=0.001`, `max_iter=2000`, `repeats=1`, `pilot_350_max_diff=0.000e+00`, `nonconv_folds=0`, `all36_max_direct_scale_err=3.444e-13`, `all36_e2e_bin_err=0.000e+00`
+- **备注**：Backfilled from verified Stage 1 CSVs (results/phase2/lcc_shell_stage1_formal/). Zero re-run.
+
+### K=20 Global Coordinate Scaling Invariance Audit (All 9 Datasets)
+| Dataset | n_q | trFlr | Dir(0.01) | Dir(0.1) | Dir(10) | Dir(100) | E2E_BinErr | DecSameErr | DecTieFlp | PredMis |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | 150 | 0 | 1.66e-14 | 1.14e-14 | 1.10e-14 | 9.33e-15 | 0.00e+00 | 1.45e-14 | 18 | 0 |
+| wine | 178 | 0 | 5.88e-15 | 1.69e-15 | 1.55e-15 | 4.88e-15 | 0.00e+00 | 9.27e-15 | 0 | 0 |
+| breast_cancer | 569 | 0 | 1.47e-14 | 1.83e-13 | 1.83e-13 | 1.13e-13 | 0.00e+00 | 1.83e-13 | 0 | 0 |
+| ionosphere | 351 | 0 | 6.82e-14 | 9.87e-14 | 1.12e-13 | 9.73e-14 | 0.00e+00 | 1.03e-13 | 2 | 0 |
+| sonar | 208 | 0 | 3.73e-14 | 3.77e-14 | 3.80e-14 | 3.69e-14 | 0.00e+00 | 3.80e-14 | 0 | 0 |
+| glass | 214 | 0 | 4.64e-14 | 4.82e-14 | 4.77e-14 | 5.02e-14 | 0.00e+00 | 4.77e-14 | 0 | 0 |
+| vehicle | 846 | 0 | 1.18e-13 | 3.48e-14 | 6.83e-14 | 4.33e-14 | 0.00e+00 | 6.84e-14 | 0 | 0 |
+| pima | 768 | 0 | 3.21e-14 | 3.51e-14 | 2.11e-14 | 1.51e-14 | 0.00e+00 | 3.52e-14 | 0 | 0 |
+| heart | 270 | 0 | 5.53e-14 | 5.51e-14 | 1.25e-14 | 1.90e-14 | 0.00e+00 | 5.51e-14 | 0 | 0 |
+
+### K=20 Convergence (350 vs 2000) & Single-Query Runtime Profile (ms/q)
+| Dataset | MeanIt | MaxIt | PredFlips(350v2000) | kNN(ms) | SNI(ms) | LCC_QP(ms) | LCC_Tot(ms) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| iris | 555.6 | 926 | 0 | 0.0035 | 0.0102 | 0.6730 | 0.6765 |
+| wine | 188.0 | 202 | 0 | 0.0045 | 0.0140 | 0.2338 | 0.2383 |
+| breast_cancer | 265.2 | 372 | 0 | 0.0172 | 0.0314 | 0.1935 | 0.2106 |
+| ionosphere | 650.4 | 732 | 0 | 0.0113 | 0.0268 | 0.5228 | 0.5341 |
+| sonar | 212.8 | 233 | 0 | 0.0078 | 0.0354 | 0.2482 | 0.2560 |
+| glass | 461.4 | 514 | 0 | 0.0054 | 0.0111 | 0.4683 | 0.4737 |
+| vehicle | 343.2 | 428 | 0 | 0.0265 | 0.0355 | 0.2176 | 0.2442 |
+| pima | 418.6 | 562 | 0 | 0.0214 | 0.0253 | 0.2690 | 0.2904 |
+| heart | 368.2 | 558 | 0 | 0.0073 | 0.0152 | 0.4062 | 0.4135 |
+
+---
+## [2026-12-27 15:44:38] Stage 2 Probability Output Formalization (LCC-Shell Laplace/Prior Smoothing & ECE)
+- **脚本**：`experiments/phase2/run_stage2_prob_calibration.py` | **Git**：`d840d4b-dirty`
+- **配置**：`datasets=F2(8)+F3(heart)`, `K=[5, 10, 20, 30]`, `gamma=0.01`, `tie_ridge=0.0001`, `tau=0.001`, `max_iter=2000`, `repeats=full_50fold`, `elapsed_s=23.28`
+- **备注**：Stage 2 formal probability smoothing (Laplace/Prior via Kish ESS) & 10-bin OOF ECE
+
+### F2 (32 cells) Mean Classification & Calibration Summary
+| Model | Acc(%) | MacroF1(%) | Brier | LogLoss | ECE_10 | P0_All(%) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| kNN_Raw | 81.14 | 76.78 | 0.2566 | 0.5709 | 0.0586 | 1.461 |
+| DW-kNN_Raw | 82.45 | 79.29 | 0.2430 | 0.5506 | 0.0550 | 1.461 |
+| SNI-Multi_Raw | 84.10 | 82.04 | 0.2280 | 0.5820 | 0.0559 | 2.005 |
+| kNN_Prior1 | 81.14 | 76.78 | 0.2588 | 0.4544 | 0.0710 | 0.000 |
+| DW-kNN_Prior1 | 82.34 | 78.98 | 0.2467 | 0.4379 | 0.0714 | 0.000 |
+| SNI-Multi_Prior1 | 84.07 | 81.94 | 0.2382 | 0.4381 | 0.0860 | 0.000 |
+| LCC-Set_Raw | 83.86 | 80.85 | 0.2329 | 0.6878 | 0.0655 | 2.970 |
+| LCC-W_Raw | 85.58 | 83.88 | 0.2160 | 0.6691 | 0.0636 | 2.970 |
+| LCC-W_Lap1 | 85.58 | 83.88 | 0.2347 | 0.4533 | 0.1232 | 0.000 |
+| LCC-W_Lap1pc | 85.58 | 83.88 | 0.3092 | 0.5901 | 0.2306 | 0.000 |
+| LCC-W_Prior1 | 85.45 | 83.47 | 0.2347 | 0.4486 | 0.1175 | 0.000 |
+| LCC-W_Prior2 | 85.29 | 82.91 | 0.2701 | 0.5130 | 0.1706 | 0.000 |
+
+### F2 (m=32) Paired Holm Summary (Smoothed vs Raw & Fair Smoothed vs Smoothed)
+| Comparison | dAcc (W/L, Holm) | dBrier (W/L, Holm) | dLogLoss (W/L, Holm) |
+| :---: | :---: | :---: | :---: |
+| LCC-W_Lap1 vs LCC-W_Raw | +0.00 (0W/0L, H=0/0) | +0.0187 (5W/27L, H=4/18) | -0.2158 (17W/15L, H=10/6) |
+| LCC-W_Lap1pc vs LCC-W_Raw | +0.00 (0W/0L, H=0/0) | +0.0932 (4W/28L, H=4/28) | -0.0790 (15W/17L, H=5/13) |
+| LCC-W_Prior1 vs LCC-W_Raw | -0.13 (11W/17L, H=0/0) | +0.0186 (6W/26L, H=4/18) | -0.2205 (17W/15L, H=10/6) |
+| LCC-W_Prior2 vs LCC-W_Raw | -0.29 (13W/15L, H=0/0) | +0.0541 (4W/28L, H=4/24) | -0.1561 (17W/15L, H=9/12) |
+| LCC-W_Prior1 vs SNI-Multi_Raw | +1.36 (17W/15L, H=3/0) | +0.0066 (9W/23L, H=4/8) | -0.1334 (20W/12L, H=5/3) |
+| LCC-W_Prior1 vs SNI-Multi_Prior1 | +1.38 (17W/15L, H=3/0) | -0.0035 (14W/18L, H=5/7) | +0.0105 (13W/19L, H=3/8) |
+| LCC-W_Prior1 vs kNN_Prior1 | +4.31 (24W/8L, H=8/0) | -0.0241 (16W/16L, H=10/8) | -0.0058 (14W/18L, H=9/14) |
+| LCC-W_Prior1 vs DW-kNN_Prior1 | +3.12 (24W/8L, H=8/0) | -0.0120 (13W/19L, H=8/12) | +0.0107 (11W/21L, H=8/15) |
+| LCC-W_Lap1 vs SNI-Multi_Prior1 | +1.51 (18W/14L, H=4/0) | -0.0035 (16W/16L, H=5/7) | +0.0152 (13W/19L, H=3/8) |
+| LCC-W_Lap1 vs kNN_Prior1 | +4.44 (24W/7L, H=8/1) | -0.0241 (16W/16L, H=11/8) | -0.0011 (13W/19L, H=8/15) |
+| LCC-W_Lap1 vs DW-kNN_Prior1 | +3.25 (24W/8L, H=7/0) | -0.0120 (13W/19L, H=9/12) | +0.0154 (11W/21L, H=8/15) |
+
+---
+## [2026-12-27 15:50:09] Stage 2b ESS-Matched Weak-Prior Smoothing Verification (m in {0.10, 0.25, 0.50})
+- **脚本**：`experiments/phase2/run_stage2b_weak_prior.py` | **Git**：`d840d4b-dirty`
+- **配置**：`datasets=F2(8)+F3(heart)`, `K=[5, 10, 20, 30]`, `gamma=0.01`, `m_grid=[0.1, 0.25, 0.5]`, `elapsed_s=23.02`
+- **备注**：Stage 2b ESS-matched weak-prior smoothing (m in {0.10, 0.25, 0.50}) resolving small-ESS over-shrinkage
+
+### F2 (32 cells) Mean Summary Across Weak-Prior Models
+| Model | Acc(%) | MacroF1(%) | Brier | LogLoss | ECE_10 | P0_All(%) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| kNN_Prior0.25 | 81.14 | 76.78 | 0.2564 | 0.4500 | 0.0592 | 0.000 |
+| DW-kNN_Prior0.25 | 82.42 | 79.23 | 0.2431 | 0.4306 | 0.0585 | 0.000 |
+| SNI-Multi_Prior0.25 | 84.10 | 82.04 | 0.2281 | 0.4128 | 0.0577 | 0.000 |
+| SNI-Multi_Prior1 | 84.07 | 81.94 | 0.2382 | 0.4381 | 0.0860 | 0.000 |
+| LCC-W_Raw | 85.58 | 83.88 | 0.2160 | 0.6691 | 0.0636 | 2.970 |
+| LCC-W_Lap0.10 | 85.58 | 83.88 | 0.2147 | 0.4068 | 0.0635 | 0.000 |
+| LCC-W_Lap0.25 | 85.58 | 83.88 | 0.2149 | 0.4013 | 0.0676 | 0.000 |
+| LCC-W_Lap0.50 | 85.58 | 83.88 | 0.2192 | 0.4147 | 0.0841 | 0.000 |
+| LCC-W_Prior0.10 | 85.58 | 83.86 | 0.2150 | 0.4109 | 0.0641 | 0.000 |
+| LCC-W_Prior0.25 | 85.59 | 83.82 | 0.2155 | 0.4036 | 0.0689 | 0.000 |
+| LCC-W_Prior0.50 | 85.57 | 83.75 | 0.2198 | 0.4144 | 0.0840 | 0.000 |
+
+### F2 (m=32) Paired Holm Summary
+| Comparison | dAcc (W/L, Holm) | dBrier (W/L, Holm) | dLogLoss (W/L, Holm) |
+| :---: | :---: | :---: | :---: |
+| LCC-W_Lap0.10 vs LCC-W_Raw | +0.00 (0W/0L, H=0/0) | -0.0013 (15W/17L, H=9/9) | -0.2623 (25W/7L, H=15/4) |
+| LCC-W_Lap0.25 vs LCC-W_Raw | +0.00 (0W/0L, H=0/0) | -0.0011 (14W/18L, H=6/15) | -0.2678 (21W/11L, H=14/4) |
+| LCC-W_Lap0.50 vs LCC-W_Raw | +0.00 (0W/0L, H=0/0) | +0.0031 (13W/19L, H=5/16) | -0.2544 (18W/14L, H=11/6) |
+| LCC-W_Prior0.10 vs LCC-W_Raw | +0.00 (7W/10L, H=0/0) | -0.0010 (15W/17L, H=7/10) | -0.2583 (25W/7L, H=15/4) |
+| LCC-W_Prior0.25 vs LCC-W_Raw | +0.00 (14W/10L, H=0/0) | -0.0006 (12W/20L, H=6/14) | -0.2655 (22W/10L, H=14/4) |
+| LCC-W_Prior0.50 vs LCC-W_Raw | -0.01 (14W/13L, H=0/0) | +0.0037 (9W/23L, H=5/16) | -0.2547 (18W/14L, H=11/6) |
+| LCC-W_Prior0.25 vs SNI-Multi_Prior0.25 | +1.49 (18W/14L, H=3/0) | -0.0126 (14W/18L, H=5/0) | -0.0092 (15W/17L, H=3/0) |
+| LCC-W_Prior0.25 vs SNI-Multi_Prior1 | +1.51 (18W/14L, H=3/0) | -0.0227 (21W/11L, H=10/0) | -0.0345 (23W/9L, H=12/3) |
+| LCC-W_Prior0.25 vs kNN_Prior0.25 | +4.44 (24W/7L, H=8/0) | -0.0409 (24W/8L, H=11/4) | -0.0464 (16W/16L, H=10/5) |
+| LCC-W_Prior0.25 vs DW-kNN_Prior0.25 | +3.16 (24W/8L, H=7/0) | -0.0277 (18W/14L, H=9/4) | -0.0270 (12W/20L, H=9/5) |
+| LCC-W_Lap0.25 vs SNI-Multi_Prior0.25 | +1.48 (18W/14L, H=4/0) | -0.0131 (16W/16L, H=5/0) | -0.0115 (15W/17L, H=3/0) |
+| LCC-W_Lap0.25 vs kNN_Prior0.25 | +4.44 (24W/7L, H=8/1) | -0.0415 (24W/8L, H=12/4) | -0.0487 (16W/16L, H=10/4) |
+
+---
+## [2026-12-27 16:51:44] Stage 3 Cost-Sensitive KNN Inference on Frozen LCC-Shell (v1.2-Frozen)
+- **脚本**：`experiments/phase2/run_stage3_cost_sensitive.py` | **Git**：`d840d4b-dirty`
+- **配置**：`datasets=F2(4bin+4multi)+F3(heart)`, `K=[5, 10, 20, 30]`, `cost_ratios=[2, 5, 10]`, `lcc_gamma=0.01`, `smooth_alpha=0.25`, `nb_correction_factor=0.27`, `r1_unified_mismatches=0`, `r1_diff_vs_step21=728`, `elapsed_s=20.56`
+- **备注**：Stage 3 v1.2-Frozen full 9-dataset cost-sensitive Bayes Minimum Risk experiment
+
+### Cost Ratio r=5 Summary Across All 9 Models (F2, Binary, Multi, Heart)
+| Model | F2_MC_Fold | F2_MC_OOF | Bin_MC | Mul_MC | Heart_MC | TgtRec% | FPR% | CSAcc% | Tie% |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Const-MinRisk | 0.6701 | 0.6701 | 0.5965 | 0.7438 | 0.5556 | 87.50 | 87.50 | 35.09 | 0.000 |
+| Direct-CS-kNN_Raw | 0.2944 | 0.2944 | 0.3533 | 0.2354 | 0.4614 | 94.64 | 26.33 | 76.52 | 1.810 |
+| Direct-CS-kNN_Lap1pc | 0.3086 | 0.3086 | 0.3560 | 0.2611 | 0.4558 | 95.97 | 30.86 | 74.44 | 3.724 |
+| kNN-CS_Lap0.25 | 0.2950 | 0.2950 | 0.3529 | 0.2371 | 0.4588 | 95.03 | 26.94 | 76.22 | 1.290 |
+| DW-kNN-CS_Lap0.25 | 0.2818 | 0.2818 | 0.3477 | 0.2160 | 0.4427 | 95.34 | 25.40 | 77.56 | 0.000 |
+| SNI-CS_Raw | 0.2660 | 0.2659 | 0.3268 | 0.2051 | 0.4725 | 94.27 | 22.65 | 79.61 | 0.692 |
+| SNI-CS_Lap0.25 | 0.2659 | 0.2658 | 0.3261 | 0.2056 | 0.4219 | 94.54 | 23.10 | 79.41 | 0.548 |
+| LCC-CS_Raw | 0.2563 | 0.2562 | 0.3150 | 0.1975 | 0.4511 | 92.90 | 19.66 | 80.87 | 0.000 |
+| LCC-CS_Lap0.25 | 0.2567 | 0.2567 | 0.3149 | 0.1986 | 0.4315 | 93.40 | 20.87 | 80.33 | 0.000 |
+
+### Paired 50-Fold Nadeau & Bengio (c_NB=0.27) MeanCost Summary Across r in {2,5,10}
+| r | Comparison | F2 dCost (W/L/T) | Holm(32) | Holm(96) | Bin(16) | Mul(16) | Heart(4) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| r=2 | LCC-CS_Lap0.25 vs Direct-CS-kNN_Raw | -0.0466 (21W/11L/0T) | 10/0 | 6/0 | -0.0546 ( 9W/ 7L) | -0.0386 (12W/ 4L) | +0.0235 (0W/4L,H=0/0) |
+| r=2 | LCC-CS_Lap0.25 vs Direct-CS-kNN_Lap1pc | -0.0460 (23W/ 9L/0T) | 10/0 | 6/0 | -0.0529 (10W/ 6L) | -0.0391 (13W/ 3L) | +0.0228 (0W/4L,H=0/0) |
+| r=2 | LCC-CS_Lap0.25 vs DW-kNN-CS_Lap0.25 | -0.0344 (21W/10L/1T) | 9/0 | 4/0 | -0.0458 ( 8W/ 8L) | -0.0230 (13W/ 2L) | +0.0244 (0W/4L,H=0/0) |
+| r=2 | LCC-CS_Lap0.25 vs SNI-CS_Lap0.25 | -0.0182 (19W/13L/0T) | 4/0 | 3/0 | -0.0288 ( 8W/ 8L) | -0.0076 (11W/ 5L) | -0.0289 (4W/0L,H=0/0) |
+| r=2 | LCC-CS_Lap0.25 vs LCC-CS_Raw | +0.0009 ( 7W/20L/5T) | 0/0 | 0/0 | +0.0009 ( 6W/10L) | +0.0009 ( 1W/10L) | +0.0006 (2W/2L,H=0/0) |
+| r=5 | LCC-CS_Lap0.25 vs Direct-CS-kNN_Raw | -0.0376 (19W/13L/0T) | 6/0 | 5/0 | -0.0385 ( 8W/ 8L) | -0.0368 (11W/ 5L) | -0.0299 (3W/1L,H=0/0) |
+| r=5 | LCC-CS_Lap0.25 vs Direct-CS-kNN_Lap1pc | -0.0519 (21W/11L/0T) | 10/0 | 8/0 | -0.0412 ( 8W/ 8L) | -0.0626 (13W/ 3L) | -0.0244 (2W/2L,H=0/0) |
+| r=5 | LCC-CS_Lap0.25 vs DW-kNN-CS_Lap0.25 | -0.0251 (17W/15L/0T) | 5/0 | 5/0 | -0.0328 ( 8W/ 8L) | -0.0174 ( 9W/ 7L) | -0.0112 (2W/2L,H=0/0) |
+| r=5 | LCC-CS_Lap0.25 vs SNI-CS_Lap0.25 | -0.0091 (17W/15L/0T) | 3/0 | 2/0 | -0.0112 ( 8W/ 8L) | -0.0071 ( 9W/ 7L) | +0.0095 (2W/2L,H=0/0) |
+| r=5 | LCC-CS_Lap0.25 vs LCC-CS_Raw | +0.0005 (14W/17L/1T) | 0/0 | 0/0 | -0.0001 ( 8W/ 8L) | +0.0010 ( 6W/ 9L) | -0.0196 (4W/0L,H=0/0) |
+| r=10 | LCC-CS_Lap0.25 vs Direct-CS-kNN_Raw | -0.0209 (24W/ 8L/0T) | 3/1 | 3/0 | -0.0016 ( 8W/ 8L) | -0.0403 (16W/ 0L) | +0.0469 (0W/4L,H=0/0) |
+| r=10 | LCC-CS_Lap0.25 vs Direct-CS-kNN_Lap1pc | -0.1395 (26W/ 6L/0T) | 13/0 | 12/0 | -0.0456 (10W/ 6L) | -0.2334 (16W/ 0L) | +0.0628 (0W/4L,H=0/0) |
+| r=10 | LCC-CS_Lap0.25 vs DW-kNN-CS_Lap0.25 | -0.0072 (20W/12L/0T) | 3/1 | 3/0 | +0.0062 ( 8W/ 8L) | -0.0206 (12W/ 4L) | +0.0564 (0W/4L,H=0/0) |
+| r=10 | LCC-CS_Lap0.25 vs SNI-CS_Lap0.25 | +0.0132 (18W/14L/0T) | 1/0 | 1/0 | +0.0243 ( 7W/ 9L) | +0.0021 (11W/ 5L) | +0.0388 (0W/4L,H=0/0) |
+| r=10 | LCC-CS_Lap0.25 vs LCC-CS_Raw | +0.0021 (10W/19L/3T) | 0/0 | 0/0 | +0.0044 ( 5W/11L) | -0.0001 ( 5W/ 8L) | -0.0354 (4W/0L,H=0/0) |
+
+### Auxiliary Exploratory Friedman Ranks (8 Formal Models Only, Holm m=6)
+| r | K | p_raw | p_Holm6 | DirRaw | DirL1c | kNN.25 | DW.25 | SNIRaw | SNI.25 | LCCRaw | LCC.25 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 2 | 20 | 0.0402 | 0.1206 | 5.56 | 5.88 | 5.88 | 4.38 | 4.12 | 4.38 | 2.50 | 3.31 |
+| 2 | 30 | 0.04396 | 0.1206 | 5.25 | 6.06 | 6.06 | 4.00 | 4.12 | 4.38 | 2.50 | 3.62 |
+| 5 | 20 | 0.2759 | 0.2759 | 5.00 | 6.50 | 5.00 | 4.12 | 4.00 | 3.88 | 3.62 | 3.88 |
+| 5 | 30 | 0.002862 | 0.01431 | 6.25 | 6.25 | 6.12 | 4.12 | 2.56 | 2.94 | 3.62 | 4.12 |
+| 10 | 20 | 0.001964 | 0.01179 | 5.81 | 6.88 | 6.06 | 3.88 | 3.31 | 3.94 | 2.56 | 3.56 |
+| 10 | 30 | 0.02291 | 0.09165 | 5.25 | 6.81 | 5.50 | 4.44 | 3.62 | 3.75 | 2.88 | 3.75 |
+
+---
