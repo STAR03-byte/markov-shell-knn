@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats as scipy_stats
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 ORIG_DIR = ROOT / "results" / "phase2" / "zhang2011_original_protocol"
 FULL9_DIR = ROOT / "results" / "phase2" / "shell_selection_full9"
 OUT_DIR = ROOT / "results" / "phase2" / "figures" / "paper_showdown"

@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 TRACK_B_DIR = ROOT / "results" / "phase2" / "track_b_modern_classification"
 OUT_DIR = ROOT / "results" / "phase2" / "figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

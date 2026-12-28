@@ -17,7 +17,7 @@ from typing import Optional, Sequence
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RES_DIR = ROOT / "results" / "phase2" / "step2_4_missing_side_diag"
 
 REQUIRED_FILES = (

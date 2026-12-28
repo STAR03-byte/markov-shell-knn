@@ -31,7 +31,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 RESULTS_P2 = ROOT / "results" / "phase2"
 DEFAULT_OUT_DIR = ROOT / "docs" / "figures"
 

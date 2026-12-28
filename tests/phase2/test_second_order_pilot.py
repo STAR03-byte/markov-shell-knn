@@ -29,7 +29,7 @@ if str(SRC) not in sys.path:
 
 from msni import baselines, datasets, lcc_shell, preprocessing, prob_calibration as pc, splits
 
-PILOT_SCRIPT_PATH = ROOT / "experiments" / "phase2" / "run_second_order_pilot.py"
+PILOT_SCRIPT_PATH = ROOT / "experiments" / "phase2" / "archive_exploratory" / "run_second_order_pilot.py"
 
 
 def _load_pilot_module():
