@@ -16,3 +16,7 @@ results/phase2/
 # Phase 1 archived results & shared run history
 results/phase1/
 results/run_history.jsonl
+
+# Local synthetic E0 runs and pre-phase2 smoke outputs
+/results/shielding_e0_*/
+/results/shielding_e0a_smoke/
