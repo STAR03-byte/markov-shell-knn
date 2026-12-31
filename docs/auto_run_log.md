@@ -1180,3 +1180,217 @@
 | S3 | 29 | 0.013501723999383526 | 0.02569792120124235 | 0.052144042255288486 |
 
 ---
+## [2026-12-31 02:02:26] Zhang Table 2 paired replay
+- **脚本**：`run_table2_replay.py` | **Git**：`df26f1e-dirty`
+- **配置**：`seed=42`, `k=20`, `cap=800`, `holm=24 SNI + 24 kNN secondary`
+- **备注**：Rebuild matched classification trials only, original split seeds, no regression rerun
+
+### summary_table2.csv
+| dataset | rate | T | LCC accuracy % |
+| :---: | :---: | :---: | :---: |
+| Iris | 0.05 | 1000 | 96.4375 ± 6.3742 |
+| Iris | 0.1 | 1000 | 96.5667 ± 4.4832 |
+| Iris | 0.2 | 1000 | 96.7067 ± 3.0708 |
+| Iris | 0.4 | 1000 | 96.2083 ± 2.0850 |
+| Wine | 0.05 | 1000 | 97.0778 ± 5.3294 |
+| Wine | 0.1 | 1000 | 97.5778 ± 3.5150 |
+| Wine | 0.2 | 1000 | 97.7861 ± 2.3049 |
+| Wine | 0.4 | 1000 | 97.1887 ± 1.8790 |
+| Letter | 0.05 | 20 | 96.9750 ± 0.5911 |
+| Letter | 0.1 | 20 | 96.7975 ± 0.4293 |
+| Letter | 0.2 | 20 | 96.6437 ± 0.2389 |
+| Letter | 0.4 | 20 | 95.9900 ± 0.2658 |
+
+---
+## [2026-12-31 02:03:05] K=20 formal ablation
+- **脚本**：`run_shell_five.py` | **Git**：`df26f1e-dirty`
+- **配置**：`k=20`, `solver=2000`, `nb=0.27`, `holm=24 per task`
+- **备注**：Locked K=20, eight F2 plus Heart separately, formal B, no retuning
+
+### summary_shell_five.csv (raw)
+| group | data | model | accuracy % | Brier |
+| :---: | :---: | :---: | :---: | :---: |
+| F2 | breast_cancer | M3 | 96.256 ± 1.640 | 0.06440 ± 0.01613 |
+| F2 | breast_cancer | M4 | 96.889 ± 1.426 | 0.06096 ± 0.01609 |
+| F2 | breast_cancer | M5 | 96.872 ± 1.245 | 0.06109 ± 0.01564 |
+| F2 | glass | M3 | 68.637 ± 4.962 | 0.46079 ± 0.04670 |
+| F2 | glass | M4 | 71.349 ± 5.046 | 0.42214 ± 0.05136 |
+| F2 | glass | M5 | 69.989 ± 5.942 | 0.43542 ± 0.06954 |
+| F2 | ionosphere | M3 | 85.130 ± 3.888 | 0.20322 ± 0.04768 |
+| F2 | ionosphere | M4 | 87.295 ± 3.323 | 0.19659 ± 0.04891 |
+| F2 | ionosphere | M5 | 89.175 ± 3.391 | 0.17458 ± 0.04950 |
+| F2 | iris | M3 | 94.600 ± 4.034 | 0.08516 ± 0.03614 |
+| F2 | iris | M4 | 94.733 ± 3.755 | 0.06619 ± 0.03472 |
+| F2 | iris | M5 | 96.533 ± 3.083 | 0.05852 ± 0.03221 |
+| F2 | pima | M3 | 73.789 ± 2.478 | 0.35677 ± 0.03086 |
+| F2 | pima | M4 | 73.698 ± 2.713 | 0.36243 ± 0.03037 |
+| F2 | pima | M5 | 71.459 ± 2.757 | 0.38735 ± 0.03079 |
+| F2 | sonar | M3 | 83.079 ± 5.009 | 0.25717 ± 0.04196 |
+| F2 | sonar | M4 | 86.492 ± 4.757 | 0.22306 ± 0.04168 |
+| F2 | sonar | M5 | 89.274 ± 5.273 | 0.16988 ± 0.04236 |
+| F2 | vehicle | M3 | 75.191 ± 2.552 | 0.35590 ± 0.02552 |
+| F2 | vehicle | M4 | 75.439 ± 2.665 | 0.34641 ± 0.02531 |
+| F2 | vehicle | M5 | 76.314 ± 2.750 | 0.33490 ± 0.02652 |
+| F2 | wine | M3 | 96.846 ± 2.773 | 0.07682 ± 0.02674 |
+| F2 | wine | M4 | 97.633 ± 2.235 | 0.06283 ± 0.02236 |
+| F2 | wine | M5 | 97.632 ± 2.309 | 0.06184 ± 0.02228 |
+| F3 | heart | M3 | 80.704 ± 4.365 | 0.27677 ± 0.04447 |
+| F3 | heart | M4 | 80.667 ± 4.366 | 0.27912 ± 0.04730 |
+| F3 | heart | M5 | 76.815 ± 5.133 | 0.31331 ± 0.05947 |
+
+---
+## [2026-12-31 18:35:43] Zhang Fig 4 paired replay
+- **脚本**：`run_fig4_replay.py` | **Git**：`df26f1e-dirty`
+- **配置**：`seed=42`, `k=20`, `cap=800`, `holm=48 SNI + 48 kNN secondary`
+- **备注**：Historical classification companion: paired regression replay, 24 settings, 48+48 tests.
+
+### summary_fig4.csv
+| dataset | rate | T | LCC RMSE |
+| :---: | :---: | :---: | :---: |
+| BodyFat | 0.05 | 1000 | 5.0162 ± 0.7953 |
+| BodyFat | 0.1 | 1000 | 5.0492 ± 0.5770 |
+| BodyFat | 0.2 | 1000 | 5.0539 ± 0.4202 |
+| BodyFat | 0.4 | 1000 | 5.1774 ± 0.3109 |
+| Auto-mpg | 0.05 | 1000 | 2.6384 ± 0.6616 |
+| Auto-mpg | 0.1 | 1000 | 2.7066 ± 0.4976 |
+| Auto-mpg | 0.2 | 1000 | 2.7755 ± 0.3321 |
+| Auto-mpg | 0.4 | 1000 | 2.8805 ± 0.2393 |
+| Housing | 0.05 | 1000 | 3.2600 ± 0.9672 |
+| Housing | 0.1 | 1000 | 3.3557 ± 0.7286 |
+| Housing | 0.2 | 1000 | 3.5800 ± 0.6517 |
+| Housing | 0.4 | 1000 | 3.9241 ± 0.5598 |
+| Stock | 0.05 | 1000 | 0.5699 ± 0.0840 |
+| Stock | 0.1 | 1000 | 0.5849 ± 0.0632 |
+| Stock | 0.2 | 1000 | 0.6053 ± 0.0468 |
+| Stock | 0.4 | 1000 | 0.6630 ± 0.0408 |
+| Abalone | 0.05 | 20 | 2.3731 ± 0.1750 |
+| Abalone | 0.1 | 20 | 2.3472 ± 0.1181 |
+| Abalone | 0.2 | 20 | 2.3708 ± 0.0660 |
+| Abalone | 0.4 | 20 | 2.3741 ± 0.0392 |
+| Delta | 0.05 | 20 | 0.0002 ± 0.0000 |
+| Delta | 0.1 | 20 | 0.0002 ± 0.0000 |
+| Delta | 0.2 | 20 | 0.0002 ± 0.0000 |
+| Delta | 0.4 | 20 | 0.0002 ± 0.0000 |
+
+---
+## [2026-12-31 18:37:31] Recover paired folds formal
+- **脚本**：`run_recover_folds.py` | **Git**：`df26f1e-dirty`
+- **配置**：`mode=formal`, `seed=2026`
+- **备注**：Recover missing paired observations. No new tuning.
+
+### Verified partitions
+| dataset | folds |
+| :---: | :---: |
+| breast_cancer | 50 |
+| ionosphere | 50 |
+| sonar | 50 |
+| pima | 50 |
+| iris | 50 |
+| wine | 50 |
+| glass | 50 |
+| vehicle | 50 |
+| heart | 50 |
+
+---
+## [2026-12-31 18:38:43] Phase 1 log-only pairs
+- **脚本**：`run_log_pairs.py` | **Git**：`df26f1e-dirty`
+- **配置**：`seed=42`
+- **备注**：Reconstruct log-only fixed K CV and early Euclidean tests.
+
+### Original logs
+| rows | unmatched |
+| :---: | :---: |
+| 38 | 0 |
+
+---
+## [2026-12-31 18:39:10] Phase 1 archived CSV pairs
+- **脚本**：`run_phase1_pairs.py` | **Git**：`df26f1e-dirty`
+- **配置**：`seed=42`, `holm=per task, all archived CSV settings`
+- **备注**：Reconstruct SNI vs kNNI paired scores, verify against each saved phase 1 CSV.
+
+### paired_tests_phase1.csv
+| task | rows | verified |
+| :---: | :---: | :---: |
+| CA(%) | 20 | 20 |
+| RMSE | 88 | 88 |
+
+---
+## [2026-12-31 18:39:40] Recover paired folds chain
+- **脚本**：`run_recover_folds.py` | **Git**：`df26f1e-dirty`
+- **配置**：`mode=chain`, `seed=2026`
+- **备注**：Recover missing paired observations. No new tuning.
+
+### Verified partitions
+| dataset | folds |
+| :---: | :---: |
+| breast_cancer | 50 |
+| ionosphere | 50 |
+| sonar | 50 |
+| pima | 50 |
+| iris | 50 |
+| wine | 50 |
+| glass | 50 |
+| vehicle | 50 |
+| heart | 50 |
+
+---
+## [2026-12-31 18:40:15] Recover paired folds legacy
+- **脚本**：`run_recover_folds.py` | **Git**：`df26f1e-dirty`
+- **配置**：`mode=legacy`, `seed=2026`
+- **备注**：Recover missing paired observations. No new tuning.
+
+### Verified partitions
+| dataset | folds |
+| :---: | :---: |
+| breast_cancer | 50 |
+| ionosphere | 50 |
+| sonar | 50 |
+| pima | 50 |
+| iris | 50 |
+| wine | 50 |
+| glass | 50 |
+| vehicle | 50 |
+| heart | 50 |
+
+---
+## [2026-12-31 18:42:52] Archived sensitivity pairs
+- **脚本**：`run_archived_sensitivity_pairs.py` | **Git**：`df26f1e-dirty`
+- **配置**：`seed=2026`
+- **备注**：Restore threshold sweeps and legacy second order folds.
+
+### audit
+| rows | max_error |
+| :---: | :---: |
+| 2592 | 4.263256414560601e-14 |
+
+---
+## [2026-12-31 18:43:13] Paired coverage across archived experiments
+- **脚本**：`run_paired_coverage.py` | **Git**：`df26f1e-dirty`
+- **配置**：`fold_factor=0.27`, `adjust=Holm`, `additional=exploratory`
+- **备注**：Supplementary coverage across archives. Preserve original Holm families and isolate F2/F3.
+
+### summary_coverage.csv
+| source | tests | valid | nonzero_constant |
+| :---: | :---: | :---: | :---: |
+| table2 | 120 | 120 | 0 |
+| fig4 | 240 | 240 | 0 |
+| e0_v1b | 648 | 648 | 0 |
+| second | 1260 | 1260 | 0 |
+| second_split_sign | 315 | 315 | 0 |
+| track_a | 432 | 432 | 0 |
+| track_b | 864 | 864 | 0 |
+| dimcap | 1440 | 1440 | 0 |
+| decay | 4032 | 4032 | 0 |
+| mi | 2688 | 2688 | 0 |
+| geom | 8448 | 8448 | 0 |
+| five | 3888 | 3888 | 0 |
+| five_split_sign | 972 | 972 | 0 |
+| formal | 39744 | 39744 | 0 |
+| across_k | 864 | 864 | 0 |
+| formal_split_sign | 9936 | 9936 | 0 |
+| cost | 15552 | 15551 | 1 |
+| cost_split_sign | 15552 | 15552 | 0 |
+| chain | 9412 | 9412 | 0 |
+| legacy | 43200 | 43200 | 0 |
+
+---

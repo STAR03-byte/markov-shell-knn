@@ -300,3 +300,18 @@
 [执行协议](shielding_e0a_spec_v1.0.md) · [合成预实验报告](shielding_e0a_report_2026-12-31.md)
 
 22 组独立查询模拟。N=750 时，0.035 nats 是 S2 两档几何条件下首个达到筛查标准的已测点。N=200 未找到对应点。0.005 边界存在错误判断风险，区间覆盖未通过，暂缓 B 和小样本屏蔽结论。结果保存在 results/phase2/shielding_e0a/，旧预测重建在 results/phase2/shielding_v1b_replay/。未改真实 LCC 分类、概率或代价结果。
+
+## 2026-12-31 · 正式版证据审计与方案 B
+
+[资产审计](formal_assets_report_2026-12-31.md) · [预设协议](formal_plan_b_spec_v1.0.md) · [Zhang 表 2](table2_replay_report_2026-12-31.md) · [五组消融](shell_five_report_2026-12-31.md)
+
+- 基线 df26f1e。保留正式版原始结果和冻结划分，重建两类缺失配对记录。全量测试 134 项通过。
+- 表 2 重新保存 8,080 个本地配对试次。96 个历史值吻合。LCC-W 对本地原规则和同欧氏 SNI 分别在 12/12、11/12 格均值更高。两参照均仅 Letter 四档通过同一族 24 项 Holm 校正。论文均值仅作描述。
+- K=20 五组在 9 集的 450 折保存 35,540 次查询。324 项历史核验最大绝对差小于 3×10⁻¹⁴。八个纯数值集 Accuracy 和原始 Brier 分族校正，各 24 项。准确率无显著差异，Brier 仅 Sonar 同壳重构对逆距离改善 0.05317，逐项 95% CI [0.02548, 0.08086]，Holm p=0.00799。Heart 单独描述。仅作探索性解释。
+- 结果目录为 results/phase2/table2_replay/、results/phase2/shell_five_formal/ 和 results/phase2/figures/formal_b/。未重跑回归及代价实验，未重启 E0 补充 B 或真实数据屏蔽检验。
+
+## 2026-12-31 · 全项目配对统计核查
+
+[统计报告与文件索引](paired_coverage_report_2026-12-31.md)。恢复历史配对记录并增加探索性附表，原实验协议和原始结果保持不变。图 4 重放 16,160 次，两类 SNI 对照分别有 6/24 格显著降低 RMSE。正式版分类 LCC-W 对 SNI-Multi 的准确率按每个模型对单独校正有 4/32 格显著改善，扩至同指标全部模型对为 0/32。两者的检验族须明确标注。
+
+新增目录为 results/phase2/ 下的 phase1_pairs、phase1_log_pairs、fig4_replay、recovered_formal、recovered_chain、recovered_legacy、archived_pairs 和 paired_coverage。补充 10 项测试，全量 144 项通过。统计表不改变原消融、代价和 E0 的研究结论。
